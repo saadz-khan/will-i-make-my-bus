@@ -65,3 +65,9 @@ All of these happened in tests on 24 and 25 December 2026, before any rider used
 - **Cause:** one sender closed every expired warning, including those another sender was sending at that moment.
 - **Fix:** a warning in someone's hands is left to them. A test now fails without this.
 - **Lesson:** compare your records with what the other side received. Ours looked perfectly consistent on their own.
+
+## 12. The page was too wide on a computer with other letters (25 December, first run on GitHub)
+- **Effect:** where letters are wider than on a Mac, a time like "10:08 am" ran 23 pixels off the side of a phone screen.
+- **Cause:** the big time was told never to break onto a second line, and every test here ran with the Mac's own letters.
+- **Fix:** "am" moves to its own line when it doesn't fit. Every screen is now also measured with wide letters.
+- **Lesson:** the first run on someone else's computer found what every run on mine missed: I had never varied the letters.

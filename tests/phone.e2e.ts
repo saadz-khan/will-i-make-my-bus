@@ -77,6 +77,8 @@ async function clean(p: Page, where: string) {
   const r = await p.evaluate(() => (window as any).axe.run(document, { resultTypes: ["violations"] }));
   assert.deepEqual(r.violations.map((v: any) => `${v.id}: ${v.nodes[0].html}`), [], where);
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(wide <= 0, `${where}: ${wide}px too wide`);
+  const wider = await p.evaluate(() => { const b = document.body, was = b.style.fontFamily; b.style.fontFamily = 'Verdana, "DejaVu Sans"'; const x = document.documentElement.scrollWidth - innerWidth; b.style.fontFamily = was; return x; }); // Linux and some Androids have wider letters than a Mac
+  assert.ok(wider <= 0, `${where}: ${wider}px too wide with wide letters`);
   const small = await p.evaluate(() => [...document.querySelectorAll("button, input, select, .row")].filter(e => { const b = (e.closest("label.field") ?? e).getBoundingClientRect(); return b.width > 0 && (b.height < 44 || b.width < 44); }).map(e => e.outerHTML.slice(0, 80)));
   assert.deepEqual(small, [], `${where}: too small to tap`);
   const tall = await p.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.field')].map(e => e.getBoundingClientRect().height))); assert.ok(tall <= 80, `${where}: a field is ${tall}px tall`);

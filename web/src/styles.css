@@ -26,7 +26,7 @@ main { display: grid; gap: var(--s4); } .out { display: grid; gap: var(--s3); al
 .answer { padding: var(--s6) var(--s4); border-radius: var(--round); background: var(--wait); }
 .answer h2 { font-size: var(--lead); font-weight: 600; } .answer p + .main { margin-top: var(--s4); } .answer.wait h2 { font-size: var(--head); font-weight: 700; margin-bottom: var(--s2); }
 .answer.go { background: var(--go); color: var(--go-ink); } .answer.hurry { background: var(--hurry); color: var(--hurry-ink); } .answer.late { background: var(--late); color: var(--late-ink); }
-.big { font-size: var(--big); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; margin: var(--s1) 0 var(--s2) -0.04em; white-space: nowrap; }
+.big { font-size: var(--big); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; margin: var(--s1) 0 var(--s2) -0.04em; } /* wide letters or large text: "am" moves to its own line instead of off the screen */
 .odds { font-size: var(--lead); line-height: 1.35; } .odds b { font-weight: 800; } .odds + .odds { margin-top: var(--s2); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--round); padding: var(--s4); }
 figure svg { display: block; width: 100%; height: auto; } .dot { fill: var(--go); } .dot.missed { fill: none; stroke: var(--soft); stroke-width: 1.5; }
