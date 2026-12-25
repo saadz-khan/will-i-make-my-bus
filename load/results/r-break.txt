@@ -1,0 +1,24 @@
+1. one API copy killed at 5 s
+kill-one | answered 75000 of 75000 | failed 0 | p99 8.3 ms | max 1004.5 ms | {'200': 75000} {'STALE': 1021, 'HIT': 71880, 'UPDATING': 2099}
+2. planned update: each copy replaced in turn
+update | answered 125000 of 125000 | failed 0 | p99 59 ms | max 1021.2 ms | {'200': 125000} {'HIT': 123751, 'STALE': 1223, 'UPDATING': 26}
+3. BOTH API copies killed for 15 s
+kill-both | answered 150000 of 150000 | failed 0 | p99 3.2 ms | max 2000 ms | {'200': 150000} {'STALE': 60187, 'HIT': 86701, 'UPDATING': 3112}
+4. collector killed; answers keep coming, age is visible
+no-collector | answered 50000 of 50000 | failed 0 | p99 1.6 ms | max 8.4 ms | {'200': 50000} {'STALE': 512, 'UPDATING': 1, 'HIT': 49487}
+"builtAge":34919.74099993706,"dataAge":34949.74099993706}
+5. half-written answer file put in place
+bad-file | answered 40000 of 40000 | failed 0 | p99 2 ms | max 9.7 ms | {'200': 40000} {'STALE': 512, 'HIT': 39483, 'UPDATING': 5}
+"rejected":1
+6. API copy started with NO answers yet must not take traffic
+readyz 503
+cold-copy | answered 18380 of 40000 | failed 21620 | p99 0.8 ms | max 8.2 ms | {'200': 18380, '404': 21620} {'STALE': 512, 'HIT': 17868}
+readyz 200
+7. database paused, then killed; bus times must not notice
+   save a warning: 503 in 1.013911s
+   save a warning: 503 in 1.011156s
+db-paused | answered 18304 of 40000 | failed 21696 | p99 6.5 ms | max 43.5 ms | {'200': 18304, '404': 21696} {'UPDATING': 2, 'STALE': 256, 'HIT': 18046}
+{}   after recovery: 200
+{}   same request again: 200
+{"error":"push must be an address from your browser's push service."} <- internal address refused: 400
+rows saved: 1

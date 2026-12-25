@@ -1,0 +1,21 @@
+frozen 1798200507 (Fri Dec 25 06:08:27 CST 2026)
+09df71e4f408d285a5e1b0a790b6dbcdec9731ea7b5f8ad627d73edf03f65f74  ingest/errors.py
+35ac82c3f513d7675859c5d9c3b0bfdf817b6dadf7f1c8f3897488b1c1023e40  ingest/timetable.py
+4c74d33a56696ad00e64c7763e24d91cf88ace683727d1a36c4e574dacb9420e  shared/plan.ts
+3168439b444d96e424219322875203c2217839d5e52482eb403ca05ae0310743  model/learn.py
+f386cb4aa967bf6f48c188b4b0ef2a5e33cade2b7daed072b14d3a9797672db5  model/judge.ts
+a4057ec5fcf493182425ad2c51c4a440f2f70dd3fcd4654016aa98dfde622cfd  model/compare.ts
+frozen again 1798202211 (Fri Dec 25 06:36:51 CST 2026): trains that drop out of the feed and come back no longer count as missing
+9cbb05dfdd2bd7a3fc344e3f4550c9b49e437670aaaeefe5d788a5d71dc8ec65  ingest/errors.py
+35ac82c3f513d7675859c5d9c3b0bfdf817b6dadf7f1c8f3897488b1c1023e40  ingest/timetable.py
+4c74d33a56696ad00e64c7763e24d91cf88ace683727d1a36c4e574dacb9420e  shared/plan.ts
+02f360ea50000a70f8db10abd75b578e4f07182b19f533b43e4fde17d32856b0  model/learn.py
+f386cb4aa967bf6f48c188b4b0ef2a5e33cade2b7daed072b14d3a9797672db5  model/judge.ts
+a4057ec5fcf493182425ad2c51c4a440f2f70dd3fcd4654016aa98dfde622cfd  model/compare.ts
+frozen a third time 1798204593 (Fri Dec 25 07:16:33 CST 2026): trips with one change added. One-bus answers unchanged: 39,308 of 39,308 identical to the second freeze, so for one bus the second freeze still counts
+9cbb05dfdd2bd7a3fc344e3f4550c9b49e437670aaaeefe5d788a5d71dc8ec65  ingest/errors.py
+35ac82c3f513d7675859c5d9c3b0bfdf817b6dadf7f1c8f3897488b1c1023e40  ingest/timetable.py
+eb8f2ad7c68f6d54ee891c04ca2508ae84c7548588620d0ea020fbd9313bd79e  shared/plan.ts
+c58324b2a606744e47229e6639913cc7cfd19dcc2331a8971beb39375804b69f  model/learn.py
+17acbf8d03ffc508a525162746b36299100e4376f92c6a547d217bf6152187c1  model/judge.ts
+d7720eb1dcaf6b71105fcab3d0e364b776df8406922e1a860824de65eba1ac19  model/compare.ts

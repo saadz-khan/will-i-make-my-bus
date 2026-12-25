@@ -1,0 +1,41 @@
+{"name":"page-mix","asked":1000,"got":1000,"p50":0.1,"p95":0.2,"p99":0.4,"p999":6,"max":24.3,"codes":{"200":20000},"cache":{"MISS":911,"HIT":18604,"STALE":485},"unsent":0,"broken":0,"mbps":93}
+   reached the API per second: 69
+{"name":"page-mix","asked":10000,"got":10000,"p50":0.1,"p95":0.1,"p99":0.5,"p999":3.9,"max":14.9,"codes":{"200":200000},"cache":{"STALE":1020,"UPDATING":5,"HIT":198861,"MISS":114},"unsent":0,"broken":0,"mbps":925}
+   reached the API per second: 56
+{"name":"page-mix","asked":30000,"got":30000,"p50":0,"p95":0.8,"p99":41.1,"p999":118.2,"max":140.4,"codes":{"200":600000},"cache":{"STALE":1024,"HIT":598949,"UPDATING":27},"unsent":0,"broken":0,"mbps":2783}
+   reached the API per second: 51
+{"name":"page-mix","asked":50000,"got":50000,"p50":0,"p95":0.1,"p99":12.1,"p999":32.1,"max":46,"codes":{"200":1000000},"cache":{"STALE":1024,"HIT":998652,"UPDATING":324},"unsent":0,"broken":0,"mbps":4622}
+   reached the API per second: 51
+{"name":"junk","asked":10000,"got":10000,"p50":0,"p95":0.1,"p99":0.1,"p999":1.1,"max":13.8,"codes":{"200":75733,"404":124267},"cache":{"HIT":74709,"STALE":1024},"unsent":0,"broken":0,"mbps":213}
+   junk that reached the API: 1512
+{"name":"api-alone","asked":20000,"got":20000,"p50":0,"p95":0.1,"p99":1.7,"p999":33.3,"max":39.2,"codes":{"200":200000},"cache":{},"unsent":0,"broken":0,"mbps":1167}
+1. one API copy killed at 5 s
+kill-one | answered 75000 of 75000 | failed 0 | p99 0.1 ms | max 8.4 ms | {'200': 75000} {'STALE': 1024, 'HIT': 73975, 'UPDATING': 1}
+2. planned update: each copy replaced in turn
+update | answered 125000 of 125000 | failed 0 | p99 0.3 ms | max 14.1 ms | {'200': 125000} {'HIT': 123571, 'STALE': 1420, 'UPDATING': 9}
+3. BOTH API copies killed for 15 s
+kill-both | answered 150000 of 150000 | failed 0 | p99 0.2 ms | max 9.8 ms | {'200': 150000} {'HIT': 70571, 'STALE': 79219, 'UPDATING': 210}
+4. collector killed; answers keep coming, age is visible
+no-collector | answered 50000 of 50000 | failed 0 | p99 0.2 ms | max 4.8 ms | {'200': 50000} {'STALE': 512, 'HIT': 49488}
+boards_built_age_seconds 66465.77800011635
+5. half-written answer file put in place
+bad-file | answered 40000 of 40000 | failed 0 | p99 4.3 ms | max 48.2 ms | {'200': 40000} {'STALE': 512, 'HIT': 39488}
+boards_rejected_total 1
+6. API copy started with NO answers yet must not take traffic
+readyz 503
+cold-copy | answered 40000 of 40000 | failed 0 | p99 0.2 ms | max 5.7 ms | {'200': 40000} {'STALE': 512, 'HIT': 39488}
+readyz 200
+7. database paused, then killed; bus times must not notice
+   save a warning: 000 in 0.000563s
+   save a warning: 000 in 0.000423s
+db-paused | answered 40000 of 40000 | failed 0 | p99 1.6 ms | max 29.8 ms | {'200': 40000} {'STALE': 512, 'HIT': 39480, 'UPDATING': 8}
+   after recovery: 000
+   same request again: 000
+ <- internal address refused: 000
+rows saved: 0
+{"watches":20000,"buses":6000,"queued":20000,"second_planner_same_moment":-1,"plan_ms":483,"planned_at":1798191062683}
+{"replanned_same_snapshot":0,"ms":31}
+kills=20 gone=436 sent=19564 | seconds from start of sending: 21.8 | tries 22875
+phones: {"riders":19564,"repeats":1128,"busy":1118,"gone":454,"first":1798191063144,"last":1798191083786}
+warnings sent after they stopped being useful: 0
+finished warnings still holding a phone address: 0

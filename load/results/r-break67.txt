@@ -1,0 +1,12 @@
+6. API copy started with NO answers yet must not take traffic
+readyz 503
+cold-copy | answered 39735 of 40000 | failed 265 | p99 26.8 ms | max 118.3 ms | {'200': 39735, '404': 265} {'STALE': 256, 'HIT': 39473, 'UPDATING': 6}
+readyz 200
+7. database paused, then killed; bus times must not notice
+   save a warning: 503 in 1.011229s
+   save a warning: 503 in 1.010618s
+db-paused | answered 40000 of 40000 | failed 0 | p99 4.8 ms | max 63.3 ms | {'200': 40000} {'STALE': 512, 'HIT': 39487, 'UPDATING': 1}
+{}   after recovery: 200
+{}   same request again: 200
+{"error":"push must be an address from your browser's push service."} <- internal address refused: 400
+rows saved: 1

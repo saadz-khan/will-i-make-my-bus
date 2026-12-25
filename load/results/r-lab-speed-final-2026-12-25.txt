@@ -1,0 +1,13 @@
+wimilab-b-front-1 0.62% wimilab-a-front-1 0.74% wimilab-cdn-1 7.02% wimilab-b-api-1 0.72% wimilab-a-api-1 0.75% 
+{"name":"2000 a second","asked":2000,"got":2000,"p50":0,"p95":0.1,"p99":0.6,"p999":2.9,"max":501.7,"codes":{"200":40000},"cache":{"MISS":906,"EXPIRED":29,"HIT":38544,"STALE":519,"UPDATING":2},"unsent":0,"broken":0,"mbps":32}
+wimilab-b-front-1 0.22% wimilab-a-front-1 0.24% wimilab-cdn-1 19.32% wimilab-b-api-1 0.33% wimilab-a-api-1 0.35% 
+{"name":"10000 a second","asked":10000,"got":10000,"p50":0,"p95":0.1,"p99":0.2,"p999":1.1,"max":4.9,"codes":{"200":200000},"cache":{"STALE":1024,"HIT":198937,"UPDATING":2,"MISS":37},"unsent":0,"broken":0,"mbps":161}
+wimilab-b-front-1 0.17% wimilab-a-front-1 0.16% wimilab-cdn-1 41.16% wimilab-b-api-1 0.25% wimilab-a-api-1 0.23% 
+{"name":"20000 a second","asked":20000,"got":20000,"p50":0,"p95":0.1,"p99":0.2,"p999":1.8,"max":10.3,"codes":{"200":400000},"cache":{"STALE":1024,"UPDATING":20,"HIT":398956},"unsent":0,"broken":0,"mbps":324}
+wimilab-b-front-1 0.21% wimilab-a-front-1 0.21% wimilab-cdn-1 72.25% wimilab-b-api-1 0.21% wimilab-a-api-1 0.22% 
+{"name":"40000 a second","asked":40000,"got":40000,"p50":0,"p95":0.1,"p99":0.2,"p999":1.8,"max":16.5,"codes":{"200":800000},"cache":{"STALE":1024,"UPDATING":45,"HIT":798931},"unsent":0,"broken":0,"mbps":646}
+wimilab-b-front-1 0.18% wimilab-a-front-1 0.17% wimilab-cdn-1 100.74% wimilab-b-api-1 0.19% wimilab-a-api-1 0.16% 
+{"name":"60000 a second","asked":60000,"got":60000,"p50":0,"p95":0.1,"p99":0.3,"p999":10.8,"max":24.7,"codes":{"200":1200000},"cache":{"STALE":1024,"HIT":1198908,"UPDATING":68},"unsent":0,"broken":0,"mbps":971}
+the CDN loses everything half way:
+rm: cannot remove '/tmp/c/6': Directory not empty
+{"name":"20000 a second","asked":20000,"got":20000,"p50":0,"p95":0.1,"p99":0.5,"p999":4,"max":500.8,"codes":{"200":400000},"cache":{"STALE":986,"HIT":397977,"UPDATING":13,"MISS":1024},"unsent":0,"broken":0,"mbps":323}

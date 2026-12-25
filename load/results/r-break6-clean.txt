@@ -1,0 +1,1 @@
+{"name":"cold-copy","asked":5000,"got":5000,"p50":0.1,"p95":0.4,"p99":1.4,"p999":5.6,"max":505,"codes":{"200":125000},"cache":{"MISS":512,"HIT":123467,"STALE":1015,"UPDATING":6},"unsent":0,"broken":0,"mbps":286}

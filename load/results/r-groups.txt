@@ -1,0 +1,20 @@
+{"name":"edge-groups","asked":100,"got":100,"p50":0.6,"p95":4.7,"p99":12.7,"p999":54.3,"max":77.5,"codes":{"200":2000},"cache":{"MISS":404,"HIT":1443,"STALE":153},"unsent":0,"broken":0,"mbps":6} origin_rps=27
+{"name":"edge-groups","asked":1000,"got":1000,"p50":0.3,"p95":3.3,"p99":19.4,"p999":69.2,"max":81,"codes":{"200":20000},"cache":{"HIT":19004,"STALE":887,"MISS":107,"UPDATING":2},"unsent":0,"broken":0,"mbps":60} origin_rps=49
+{"name":"edge-groups","asked":10000,"got":10000,"p50":0.3,"p95":3.8,"p99":11.9,"p999":38.8,"max":74.3,"codes":{"200":200000},"cache":{"STALE":1024,"HIT":198939,"UPDATING":37},"unsent":0,"broken":0,"mbps":596} origin_rps=51
+{"name":"edge-groups","asked":50000,"got":50000,"p50":0.5,"p95":8,"p99":21.9,"p999":38.4,"max":52,"codes":{"200":1000000},"cache":{"STALE":1024,"HIT":998682,"UPDATING":294},"unsent":0,"broken":0,"mbps":2968} origin_rps=51
+--- spike from an empty cache
+{"name":"spike","asked":30000,"got":30000,"p50":0.3,"p95":7.2,"p99":21.9,"p999":41.9,"max":522.1,"codes":{"200":300000},"cache":{"MISS":512,"HIT":299488},"unsent":0,"broken":0,"mbps":1773}
+origin requests 512 of 300000
+--- junk, four kinds
+{"name":"junk","asked":20000,"got":20000,"p50":0.2,"p95":2.4,"p99":11.1,"p999":47.3,"max":502.3,"codes":{"200":75470,"404":124530},"cache":{"STALE":512,"UPDATING":12,"HIT":74946},"unsent":0,"broken":0,"mbps":423}
+origin requests 1000 of 200000
+--- one copy, no cache, 3 repeats
+{"name":"origin-groups","asked":1000,"got":1000,"p50":0.3,"p95":1,"p99":3.9,"p999":11.8,"max":20.2,"codes":{"200":8000},"cache":{},"unsent":0,"broken":0,"mbps":58}
+{"name":"origin-groups","asked":1000,"got":1000,"p50":0.3,"p95":3.2,"p99":11.8,"p999":24.4,"max":31.2,"codes":{"200":8000},"cache":{},"unsent":0,"broken":0,"mbps":58}
+{"name":"origin-groups","asked":1000,"got":1000,"p50":0.3,"p95":1,"p99":2,"p999":6,"max":12.1,"codes":{"200":8000},"cache":{},"unsent":0,"broken":0,"mbps":58}
+{"name":"origin-groups","asked":10000,"got":10000,"p50":0.2,"p95":1.1,"p99":2.3,"p999":4.4,"max":13.8,"codes":{"200":80000},"cache":{},"unsent":0,"broken":0,"mbps":582}
+{"name":"origin-groups","asked":10000,"got":10000,"p50":0.2,"p95":0.7,"p99":2.1,"p999":5.7,"max":11.1,"codes":{"200":80000},"cache":{},"unsent":0,"broken":0,"mbps":579}
+{"name":"origin-groups","asked":10000,"got":10000,"p50":0.1,"p95":0.3,"p99":1.1,"p999":3.1,"max":9.3,"codes":{"200":80000},"cache":{},"unsent":0,"broken":0,"mbps":579}
+{"name":"origin-groups","asked":20000,"got":20000,"p50":0,"p95":0.3,"p99":1.8,"p999":6.4,"max":10.8,"codes":{"200":160000},"cache":{},"unsent":0,"broken":0,"mbps":1160}
+{"name":"origin-groups","asked":20000,"got":20000,"p50":0,"p95":0.1,"p99":0.5,"p999":4.7,"max":10.1,"codes":{"200":160000},"cache":{},"unsent":0,"broken":0,"mbps":1162}
+{"name":"origin-groups","asked":20000,"got":20000,"p50":0,"p95":2.5,"p99":26,"p999":40.1,"max":46,"codes":{"200":160000},"cache":{},"unsent":0,"broken":0,"mbps":1163}

@@ -1,0 +1,24 @@
+== 50,000 warnings, 3 senders, 60 random kills, 5% busy replies, 2% riders gone
+{"watches":50000,"buses":6000,"queued":50000,"second_planner_same_moment":-1,"plan_ms":1287,"planned_at":1798187279653}
+{"replanned_same_snapshot":0,"ms":27}
+kills=60 gone=979 sent=49021 | seconds from start of sending: 37.0 | tries 56945
+phones: {"riders":49021,"repeats":2972,"busy":2693,"gone":1046,"first":1798187280186,"last":1798187315970}
+warnings sent after they stopped being useful: 0
+== overload: 100,000 warnings, 1 sender, only 30 seconds left
+{"watches":100000,"buses":6000,"queued":100000,"second_planner_same_moment":-1,"plan_ms":2242,"planned_at":1798187320178}
+{"replanned_same_snapshot":0,"ms":43}
+kills=0 sent=33997 too late=66003 | seconds from start of sending: 27.1 | tries 34000
+phones: {"riders":33997,"repeats":0,"busy":0,"gone":0,"first":1798187320623,"last":1798187347070}
+warnings sent after they stopped being useful: 104
+== very slow phone service (about 2 s a reply), 3 senders, default lease
+{"watches":10000,"buses":6000,"queued":10000,"second_planner_same_moment":-1,"plan_ms":213,"planned_at":1798187349057}
+{"replanned_same_snapshot":0,"ms":10}
+kills=0 sent=10000 | seconds from start of sending: 96.7 | tries 10000
+phones: {"riders":10000,"repeats":0,"busy":0,"gone":0,"first":1798187350467,"last":1798187445653}
+warnings sent after they stopped being useful: 0
+== same, 300 lanes
+{"watches":10000,"buses":6000,"queued":10000,"second_planner_same_moment":-1,"plan_ms":216,"planned_at":1798187447047}
+{"replanned_same_snapshot":0,"ms":10}
+kills=0 sent=10000 | seconds from start of sending: 51.7 | tries 10000
+phones: {"riders":10000,"repeats":0,"busy":0,"gone":0,"first":1798187448460,"last":1798187498732}
+warnings sent after they stopped being useful: 0

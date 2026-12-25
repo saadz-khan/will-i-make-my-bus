@@ -1,0 +1,20 @@
+Everything through the pretend hosting: riders -> CDN -> two servers of 2 cores each. Fri Dec 25 07:40:45 CST 2026
+wimilab-a-front-1 0.24%;wimilab-b-front-1 0.33%;wimilab-a-db-1 1.99%;wimilab-b-db-1 0.56%;wimilab-cdn-1 9.98%;wimilab-a-api-1 0.47%;wimilab-b-api-1 0.84%;
+{"name":"cdn-2000","asked":2000,"got":2000,"p50":0.1,"p95":0.1,"p99":0.2,"p999":2,"max":6.9,"codes":{"200":50000},"cache":{"STALE":1458,"HIT":48541,"UPDATING":1},"unsent":0,"broken":0,"mbps":32}
+wimilab-a-front-1 0.01%;wimilab-b-front-1 0.00%;wimilab-a-db-1 1.46%;wimilab-b-db-1 0.31%;wimilab-cdn-1 20.15%;wimilab-a-api-1 0.05%;wimilab-b-api-1 0.02%;
+{"name":"cdn-10000","asked":10000,"got":10000,"p50":0,"p95":0.1,"p99":0.1,"p999":0.7,"max":10.3,"codes":{"200":250000},"cache":{"STALE":1099,"HIT":248896,"UPDATING":5},"unsent":0,"broken":0,"mbps":160}
+wimilab-a-front-1 0.02%;wimilab-b-front-1 0.02%;wimilab-a-db-1 1.14%;wimilab-b-db-1 0.15%;wimilab-cdn-1 38.75%;wimilab-a-api-1 0.10%;wimilab-b-api-1 0.04%;
+{"name":"cdn-20000","asked":20000,"got":20000,"p50":0,"p95":0.1,"p99":0.1,"p999":1.1,"max":12.8,"codes":{"200":500000},"cache":{"HIT":498528,"STALE":1458,"UPDATING":14},"unsent":0,"broken":0,"mbps":321}
+wimilab-a-front-1 0.00%;wimilab-b-front-1 0.00%;wimilab-a-db-1 1.11%;wimilab-b-db-1 0.16%;wimilab-cdn-1 72.92%;wimilab-a-api-1 0.01%;wimilab-b-api-1 0.01%;
+{"name":"cdn-40000","asked":40000,"got":40000,"p50":0,"p95":0.1,"p99":0.1,"p999":1.1,"max":5.3,"codes":{"200":1000000},"cache":{"HIT":998884,"STALE":1102,"UPDATING":14},"unsent":0,"broken":0,"mbps":642}
+wimilab-a-front-1 0.00%;wimilab-b-front-1 0.00%;wimilab-a-db-1 1.08%;wimilab-b-db-1 0.18%;wimilab-cdn-1 95.65%;wimilab-a-api-1 0.06%;wimilab-b-api-1 0.02%;
+{"name":"cdn-60000","asked":60000,"got":60000,"p50":0,"p95":0.1,"p99":0.7,"p999":8,"max":24.2,"codes":{"200":1500000},"cache":{"STALE":1458,"HIT":1498491,"UPDATING":51},"unsent":0,"broken":0,"mbps":962}
+The CDN loses everything it had saved, in the middle of 20,000 a second:
+1035
+{"name":"cdn-forgets","asked":20000,"got":20000,"p50":0,"p95":0.1,"p99":0.2,"p999":1.4,"max":499.9,"codes":{"200":500000},"cache":{"STALE":1532,"UPDATING":13,"HIT":497429,"EXPIRED":1,"MISS":1025},"unsent":0,"broken":0,"mbps":323}
+deploy/lab/cdn.conf:9:  limit_req_zone $binary_remote_addr zone=flood:10m rate=200r/s; # one address may not take more than this from the lab's "internet" side
+deploy/lab/cdn.conf:12:    listen 8080 backlog=8192; listen 8443 ssl; http2 on; keepalive_requests 1000000;
+deploy/lab/cell.conf:1:events {} error_log /dev/stderr crit; pid /tmp/n.pid; stream { server { listen 8443; proxy_pass cdn:8443; } }
+deploy/edge.conf:9:  limit_req_zone $binary_remote_addr zone=warn:10m rate=30r/m; # only warnings reach the database
+deploy/edge.conf:13:    listen 8080 backlog=8192; keepalive_requests 1000000; keepalive_min_timeout 10s; # when stopping, do not hang up on a client about to ask again
+deploy/edge.conf:15:    location /v1/calgary/watches/ { limit_req zone=warn burst=20 nodelay; limit_req_status 429; proxy_pass http://api; proxy_http_version 1.1; proxy_set_header Connection ""; proxy_connect_timeout 1s; proxy_read_timeout 5s; proxy_next_upstream error timeout http_502; }

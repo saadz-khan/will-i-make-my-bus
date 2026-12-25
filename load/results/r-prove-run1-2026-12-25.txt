@@ -1,0 +1,30 @@
+09:01  all tests                                   PROBLEM: see ~/Developer/willimakeit-data/proof-run/1-tests.txt
+09:02  two servers, a watcher and a CDN start      ok
+09:02  both databases and answers ready            ok
+09:02  the page in iPhone's engine, 3 sizes        ok
+09:03  good, busy, weak and no signal              ok
+09:07  slow phone                                  ok
+09:08  2,000 to 60,000 answers a second            ok
+09:11  ten things broken under load                ok
+
+warnings confirmed to riders: 11972, missing from the database at the end: 0
+what happened                                                       answers  failed  p99 ms  oldest  saved refused no saving for
+nothing broken                                                        80006       0       5     40s    801       0           0 s  
+power cut to server a, whose database is in charge                    89994       0       6     41s    653     246          12 s  {'save 502': 243, 'save 504': 3}
+server a switched back on                                             38002       0       2     43s    380       0           0 s  
+network cable pulled from server b, whose database is in charge       92006       0      11     39s    739     182           9 s  {'save 504': 17, 'save 502': 165}
+cable back in                                                         39996       0       2     39s    399       0           0 s  
+new version: both servers' programs restarted one by one             178002       0      16     44s   1781       0           0 s  
+server A's collector freezes                                         200000       0      12     58s   2000       0           0 s  
+unfrozen                                                              30000       0       2     44s    300       0           0 s  
+the city's site is down                                              121990       0       3     56s   1219       0           0 s  
+the city sends files cut in half                                     120012       0       2     58s   1201       0           0 s  
+city back                                                             39992       0       4     43s    399       0           0 s  
+the watcher machine is off                                            60008       0       2     43s    601       0           0 s  
+watcher back                                                          11994       0       2     25s    119       0           0 s  
+database program alone crashes on server a                            70000       0       4     43s    473     227          11 s  {'save 503': 6, 'save 502': 221}
+started again                                                         28002       0       2     43s    280       0           0 s  
+BOTH servers lose power                                               59996       0     996     71s      2     598          29 s  {'save 502': 590, 'save 504': 8}
+both switched back on                                                 30008       0       3     75s    220      81           4 s  {'save 502': 81}
+all: 1304904 answers, 0 failed (0.0000%)
+Something didn't hold.

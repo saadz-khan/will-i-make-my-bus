@@ -1,0 +1,9 @@
+answers built 12 s ago; city data 39 s old
+warnings asked for: 205
+phones called: 205 repeats: 0 | first after 9.1 s, last after 9.3 s
+answers built 13 s ago; city data 24 s old
+warnings asked for: 202
+phones called: 202 repeats: 0 | first after 29.5 s, last after 29.7 s
+answers built 13 s ago; city data 39 s old
+warnings asked for: 202
+phones called: 202 repeats: 0 | first after 8.8 s, last after 9.0 s

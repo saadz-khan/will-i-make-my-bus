@@ -1,0 +1,101 @@
+07:45:44 calm
+07:46:44 server a loses power for 51 s
+07:47:36 fixed: power
+07:49:58 server a loses its network for 81 s
+07:51:19 fixed: cable
+07:53:38 database on b crashes for 32 s
+07:54:10 fixed: database
+07:55:20 web program on b crashes for 88 s
+07:56:48 fixed: program
+07:58:18 collector on b freezes for 80 s
+07:59:39 fixed: collector
+08:01:50 the city's site is down for 87 s
+08:03:17 fixed: city
+08:05:07 the city sends half files for 84 s
+08:06:31 fixed: cutfiles
+08:08:39 the city answers slowly for 36 s
+08:09:15 fixed: slowcity
+08:11:21 the watcher machine is off for 50 s
+08:12:11 fixed: watcher
+08:13:31 new version on both servers
+08:14:43 fixed: deploy
+08:16:29 the CDN forgets everything
+08:16:39 fixed: cdn
+08:18:44 warning sender on b crashes for 36 s
+08:19:20 fixed: sender
+08:20:41 the watcher machine is off for 67 s
+08:21:49 fixed: watcher
+08:23:19 the city answers slowly for 81 s
+08:24:40 fixed: slowcity
+08:26:53 web program on a crashes for 66 s
+08:27:59 fixed: program
+08:29:40 the watcher machine is off for 60 s
+08:30:40 fixed: watcher
+08:31:42 collector on a freezes for 80 s
+08:33:02 fixed: collector
+08:35:16 the city sends half files for 87 s
+08:36:43 fixed: cutfiles
+08:37:51 new version on both servers
+08:39:03 fixed: deploy
+08:40:24 web program on a crashes for 42 s
+08:41:07 fixed: program
+08:42:10 collector on b freezes for 59 s
+08:43:09 fixed: collector
+08:44:13 the city answers slowly for 83 s
+08:45:36 fixed: slowcity
+08:47:23 end
+load/soak.sh: line 29: 65666 Terminated: 15          ( while :; do
+    docker stats --no-stream --format "$(date +%s) {{.Name}} {{.MemUsage}}" | grep wimilab- >> $O/memory; sleep 60;
+done )
+warnings confirmed to riders: 18316, missing from the database at the end: 0
+what happened                                                       answers  failed  p99 ms  oldest  saved refused no saving for
+calm                                                                  59759       0      16     46s    299       0           0 s  
+server a loses power for 51 s                                         51998       0     994     46s    197      63          12 s  {'save 502': 61, 'save 504': 2}
+fixed: power                                                         141999       0      10     47s    710       0           0 s  
+server a loses its network for 81 s                                   81002       0     996    122s    341      64          11 s  {'save 504': 3, 'save 502': 59, 'save 503': 2}
+fixed: cable                                                         138998       0       4     47s    695       0           0 s  
+database on b crashes for 32 s                                        32000       0       4     44s    102      58          11 s  {'save 503': 3, 'save 502': 55}
+fixed: database                                                       70003       0       3     46s    350       0           0 s  
+web program on b crashes for 88 s                                     87998       0       3     46s    440       0           0 s  
+fixed: program                                                        89997       0      10     46s    450       0           0 s  
+collector on b freezes for 80 s                                       81002       0      19     58s    405       0           0 s  
+fixed: collector                                                     131003       0       6     45s    655       0           0 s  
+the city's site is down for 87 s                                      87000       0       4     59s    435       0           0 s  
+fixed: city                                                          109995       0      19     55s    550       0           0 s  
+the city sends half files for 84 s                                    84003       0       8     47s    420       0           0 s  
+fixed: cutfiles                                                      128000       0       3     47s    640       0           0 s  
+the city answers slowly for 36 s                                      36002       0       4     54s    180       0           0 s  
+fixed: slowcity                                                      125999       0       6     59s    630       0           0 s  
+the watcher machine is off for 50 s                                   50001       0       3     47s    250       0           0 s  
+fixed: watcher                                                        79997       0       8     46s    400       0           0 s  
+new version on both servers                                           72002       0      28     45s    360       0           0 s  
+fixed: deploy                                                        105998       0       5     46s    530       0           0 s  
+the CDN forgets everything                                            10002       0       2     41s     50       0           0 s  
+fixed: cdn                                                           124997       0       4     49s    625       0           0 s  
+warning sender on b crashes for 36 s                                  36003       0       2     46s    180       0           0 s  
+fixed: sender                                                         81000       0      21     46s    405       0           0 s  
+the watcher machine is off for 67 s                                   67998       0       4     47s    340       0           0 s  
+fixed: watcher                                                        90002       0       3     46s    450       0           0 s  
+the city answers slowly for 81 s                                      80999       0       3     60s    405       0           0 s  
+fixed: slowcity                                                      132998       0       4     58s    665       0           0 s  
+web program on a crashes for 66 s                                     66002       0       3     48s    330       0           0 s  
+fixed: program                                                       100999       0       4     46s    505       0           0 s  
+the watcher machine is off for 60 s                                   60002       0       2     46s    300       0           0 s  
+fixed: watcher                                                        61996       0       4     48s    310       0           0 s  
+collector on a freezes for 80 s                                       80002       0       3     60s    400       0           0 s  
+fixed: collector                                                     133997       0       7     46s    670       0           0 s  
+the city sends half files for 87 s                                    87005       0       3     46s    435       0           0 s  
+fixed: cutfiles                                                       67997       0       3     46s    340       0           0 s  
+new version on both servers                                           71999       0       3     46s    360       0           0 s  
+fixed: deploy                                                         81000       0       4     46s    405       0           0 s  
+web program on a crashes for 42 s                                     43003       0       2     44s    215       0           0 s  
+fixed: program                                                        62999       0       4     44s    315       0           0 s  
+collector on b freezes for 59 s                                       58999       0       2     60s    295       0           0 s  
+fixed: collector                                                      64003       0       2     46s    320       0           0 s  
+the city answers slowly for 83 s                                      82997       0       8     58s    415       0           0 s  
+fixed: slowcity                                                       96999       0       4     55s    485       0           0 s  
+all: 3688754 answers, 0 failed (0.0000%)
+
+one browser left open 62 minutes, looked at 739 times: {'live': 665, 'timetable': 5, 'says the data is old': 69}; data age middle 70 s, worst 150 s; page errors 0; memory 10 MB at first, 10 MB at the end
+memory in MB, first 5 minutes against last 5 minutes: a-api 74 -> 63, a-collector 189 -> 207, a-db 27 -> 52, a-front 27 -> 26, a-planner 37 -> 35, a-sender 35 -> 40, b-api 68 -> 65, b-collector 213 -> 211, b-db 39 -> 33, b-front 38 -> 38, b-planner 41 -> 38, b-sender 41 -> 38
+seconds in which no warning could be saved: 34 of 3689 (0.92%)

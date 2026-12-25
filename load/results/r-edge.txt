@@ -1,0 +1,5 @@
+{"name":"edge","asked":100,"got":100,"p50":0.2,"p95":0.4,"p99":2.5,"p999":29.7,"max":31.5,"codes":{"200":2000},"cache":{"STALE":952,"HIT":1048},"unsent":0,"broken":0,"mbps":2} origin_rps=47
+{"name":"edge","asked":1000,"got":1000,"p50":0.1,"p95":0.2,"p99":0.7,"p999":6.8,"max":17.9,"codes":{"200":20000},"cache":{"HIT":15540,"STALE":4460},"unsent":0,"broken":0,"mbps":15} origin_rps=223
+{"name":"edge","asked":10000,"got":10000,"p50":0.1,"p95":0.1,"p99":0.2,"p999":1.2,"max":4.3,"codes":{"200":200000},"cache":{"STALE":11070,"HIT":188929,"UPDATING":1},"unsent":0,"broken":0,"mbps":153} origin_rps=553
+{"name":"edge","asked":40000,"got":40000,"p50":0.1,"p95":29.9,"p99":135.6,"p999":181.8,"max":196,"codes":{"200":800000},"cache":{"STALE":12376,"HIT":787546,"UPDATING":78},"unsent":0,"broken":0,"mbps":611} origin_rps=618
+{"name":"edge","asked":60000,"got":60000,"p50":0,"p95":0.2,"p99":2,"p999":18.6,"max":28.5,"codes":{"200":1200000},"cache":{"STALE":12527,"HIT":1187422,"UPDATING":51},"unsent":0,"broken":0,"mbps":917} origin_rps=626

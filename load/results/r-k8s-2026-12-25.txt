@@ -1,0 +1,27 @@
+warm-up | answered 5000 of 5000 | failed 0 | p99 0.9 ms | max 15.6 ms | {'200': 5000}
+steady | answered 75000 of 75000 | failed 0 | p99 0.3 ms | max 6.2 ms | {'200': 75000}
+fast | answered 300000 of 300000 | failed 0 | p99 0.5 ms | max 19.8 ms | {'200': 300000}
+1. one API copy killed without warning
+kill-api | answered 100000 of 100000 | failed 0 | p99 0.5 ms | max 46.5 ms | {'200': 100000}
+2. new version of the API rolled out
+update-api | answered 175000 of 175000 | failed 0 | p99 0.2 ms | max 3.9 ms | {'200': 175000}
+3. new version of the edge rolled out
+update-edge | answered 174994 of 175000 | failed 6 | p99 2.4 ms | max 500 ms | {'200': 174994, 'lost': 6}
+4. one edge copy killed without warning
+kill-edge | answered 99992 of 100000 | failed 8 | p99 0.7 ms | max 12.8 ms | {'200': 99992, 'lost': 8}
+5. a broken release (it never becomes ready)
+bad-release | answered 125000 of 125000 | failed 0 | p99 8.2 ms | max 50.8 ms | {'200': 125000}
+   0/1 Running
+   1/1 Running
+   1/1 Running
+Warning: resource deployments/api was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+   after undo: 0/1 Terminating; 1/1 Running; 1/1 Running; 
+6. database killed
+kill-db | answered 75000 of 75000 | failed 0 | p99 7.3 ms | max 78.7 ms | {'200': 75000}
+   save a warning after recovery: 200
+7. collector killed
+kill-collector | answered 50000 of 50000 | failed 0 | p99 2.1 ms | max 24 ms | {'200': 50000}
+restarts: api-58cf989f55-4dzjl=0 api-58cf989f55-ctjlh=0 collector-57d98d5b6d-ptj7p=0 db-0=0 edge-74dc7b7f9b-p9cbh=0 edge-74dc7b7f9b-sl8tn=0 gun=0 warnings-79cd6c765c-bgkx9=0 warnings-79cd6c765c-ztf9c=0 
+update-edge-1 | answered 200000 of 200000 | failed 0 | p99 1 ms | max 515.3 ms | {'200': 200000}
+update-edge-2 | answered 200000 of 200000 | failed 0 | p99 0.3 ms | max 13 ms | {'200': 200000}
+update-edge-3 | answered 200000 of 200000 | failed 0 | p99 0.3 ms | max 501.6 ms | {'200': 200000}

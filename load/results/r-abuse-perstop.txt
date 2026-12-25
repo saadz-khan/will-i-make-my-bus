@@ -1,0 +1,13 @@
+--- spike: cache emptied, then 0 to 30,000 a second at once
+{"name":"spike","asked":30000,"got":30000,"p50":0,"p95":0.2,"p99":1.7,"p999":5.6,"max":503.9,"codes":{"200":300000},"cache":{"MISS":6303,"HIT":293697},"unsent":0,"broken":0,"mbps":459}
+origin requests 6303 of 300000
+--- everyone at one stop, cache emptied
+{"name":"one","asked":30000,"got":30000,"p50":0.1,"p95":0.8,"p99":2.3,"p999":7.7,"max":500.5,"codes":{"200":600000},"cache":{"MISS":1,"HIT":599934,"UPDATING":64,"STALE":1},"unsent":0,"broken":0,"mbps":737}
+origin requests 2 of 600000
+--- junk: half made-up stops, half random ?query
+{"name":"junk","asked":20000,"got":20000,"p50":0.3,"p95":4.8,"p99":13.4,"p999":25.9,"max":504.1,"codes":{"200":100000,"404":100000},"cache":{"MISS":5963,"UPDATING":1,"HIT":94035,"STALE":1},"unsent":0,"broken":0,"mbps":173}
+origin requests 105964 of 200000
+--- 3,000 slow attackers holding half-sent requests open, plus 5,000 normal a second, straight at one API copy
+{"name":"slow","asked":5000,"got":5000,"p50":0.1,"p95":3.1,"p99":54.1,"p999":127.2,"max":140.4,"codes":{"200":75000},"cache":{},"unsent":0,"broken":0,"mbps":76}
+closed by server 3000
+wimi-api1 42.44MiB / 256MiB

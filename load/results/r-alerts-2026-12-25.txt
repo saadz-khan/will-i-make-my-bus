@@ -1,0 +1,27 @@
+ Container wimialerts-edge-1 Started 
+03:47:28 all healthy: none
+03:47:28 1. sender stopped
+ Container wimialerts-sender-1 Stopped 
+03:49:45   WarningsLate fired after 134 s
+ Container wimialerts-sender-1 Started 
+03:50:04   quiet again after 16 s (now: none)
+03:50:04 2. both API copies killed
+ Container wimialerts-api2-1 Killed 
+03:51:17   ApiDown fired after 73 s
+ Container wimialerts-api1-1 Started 
+03:51:33   quiet again after 16 s (now: none)
+03:51:33 3. collector stopped, and the cache bypassed at 300 requests a second
+load/alerts.sh: line 7: 41911 Terminated: 15          feed
+03:54:32   AnswersStoppedUpdating fired after 179 s
+03:59:32   NoLiveCityData fired after 300 s
+04:00:02   CacheNotWorking fired after 30 s
+04:00:02   firing together: AnswersStoppedUpdating CacheNotWorking NoLiveCityData
+04:01:48   quiet again after 106 s (now: none)
+04:01:48 4. answers missing after a restart: errors
+load/alerts.sh: line 17: 45126 Terminated: 15          feed
+ Container wimialerts-api2-1 Started 
+04:06:45   ApiErrorBudgetBurning fired after 288 s
+04:06:45   firing: ApiErrorBudgetBurning
+04:11:47   quiet again after 302 s (now: none)
+04:11:47 done
+ Network wimialerts_default Removed 

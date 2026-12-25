@@ -1,0 +1,27 @@
+== 390 844 light
+step 1: first screen. too wide 0px, small buttons 0, cut texts 0
+step 2: search. too wide 0px, small buttons 0, cut texts 0
+step 3: train trip by 10:40: Leave by 9:46 am In 21 min. 19 in 20 chance you're there by 10:40 am. I'm leaving now | too wide 0px, small buttons 0, cut texts 0
+step 4: bus trip: Leave by 10:04 am In 39 min. 19 in 20 chance you're there by 10:40 am. No live time for this train yet, so this uses the printed timetable. Trains get one shortly before they set off. You're there 10:18 am Each dot is one of 20 likely times for this bus. Hollow dots are buses you'd miss. Get ready 2 min Walk to SAIT / AUArts / Jubilee CTrain Station 12 min. Stop 8563, southbound side CTrain 201 to Somerset-Bridlewood | too wide 0px, small buttons 0, cut texts 0
+step 5: trip with a change: Get ready 2 min Walk to Saddletowne CTrain Station You're beside it. Stop 9781, southbound side CTrain 202 to 69 St Station Expected 10:36 am, from the printed timetable Change at City Hall/Bow Valley College There about 11:01 am. Stop 6822, westbound side CTrain 201 to Tuscany Expected 11:07 am, from the printed timetable Get o | too wide 0px, small buttons 0, cut texts 0
+step 6: after I'm leaving now: CTrain 201 is due 9:44 am at Brentwood CTrain Station, stop 6815. 16 in 20 chance you're there by 10:20 am. That's the printed time. No live time yet. End this trip | too wide 0px, small buttons 0, cut texts 0
+step 7: record page. too wide 0px, small buttons 0, cut texts 0
+step 8: first paint 186 ms, page ready 137 ms, secure true
+== 320 568 dark
+step 1: first screen. too wide 0px, small buttons 0, cut texts 0
+step 2: search. too wide 0px, small buttons 0, cut texts 0
+step 3: train trip by 10:40: Leave by 9:46 am In 20 min. 19 in 20 chance you're there by 10:40 am. I'm leaving now | too wide 0px, small buttons 0, cut texts 0
+step 4: bus trip: Leave by 10:04 am In 39 min. 19 in 20 chance you're there by 10:40 am. No live time for this train yet, so this uses the printed timetable. Trains get one shortly before they set off. You're there 10:18 am Each dot is one of 20 likely times for this bus. Hollow dots are buses you'd miss. Get ready 2 min Walk to SAIT / AUArts / Jubilee CTrain Station 12 min. Stop 8563, southbound side CTrain 201 to Somerset-Bridlewood | too wide 0px, small buttons 0, cut texts 0
+step 5: trip with a change: Get ready 2 min Walk to Saddletowne CTrain Station You're beside it. Stop 9781, southbound side CTrain 202 to 69 St Station Expected 10:36 am, from the printed timetable Change at City Hall/Bow Valley College There about 11:01 am. Stop 6822, westbound side CTrain 201 to Tuscany Expected 11:07 am, from the printed timetable Get o | too wide 0px, small buttons 0, cut texts 0
+step 6: after I'm leaving now: CTrain 201 is due 9:44 am at Brentwood CTrain Station, stop 6815. 16 in 20 chance you're there by 10:20 am. That's the printed time. No live time yet. End this trip | too wide 0px, small buttons 0, cut texts 0
+step 7: record page. too wide 0px, small buttons 0, cut texts 0
+step 8: first paint 79 ms, page ready 18 ms, secure true
+== 430 932 light
+step 1: first screen. too wide 0px, small buttons 0, cut texts 0
+step 2: search. too wide 0px, small buttons 0, cut texts 0
+step 3: train trip by 10:41: Leave by 9:46 am In 20 min. 19 in 20 chance you're there by 10:41 am. I'm leaving now | too wide 0px, small buttons 0, cut texts 0
+step 4: bus trip: Leave by 10:04 am In 39 min. 19 in 20 chance you're there by 10:41 am. No live time for this train yet, so this uses the printed timetable. Trains get one shortly before they set off. You're there 10:18 am Each dot is one of 20 likely times for this bus. Hollow dots are buses you'd miss. Get ready 2 min Walk to SAIT / AUArts / Jubilee CTrain Station 12 min. Stop 8563, southbound side CTrain 201 to Somerset-Bridlewood | too wide 0px, small buttons 0, cut texts 0
+step 5: trip with a change: Get ready 2 min Walk to Saddletowne CTrain Station You're beside it. Stop 9781, southbound side CTrain 202 to 69 St Station Expected 10:36 am, from the printed timetable Change at City Hall/Bow Valley College There about 11:01 am. Stop 6822, westbound side CTrain 201 to Tuscany Expected 11:07 am, from the printed timetable Get o | too wide 0px, small buttons 0, cut texts 0
+step 6: after I'm leaving now: CTrain 201 is due 9:44 am at Brentwood CTrain Station, stop 6815. 18 in 20 chance you're there by 10:21 am. That's the printed time. No live time yet. End this trip | too wide 0px, small buttons 0, cut texts 0
+step 7: record page. too wide 0px, small buttons 0, cut texts 0
+step 8: first paint 82 ms, page ready 25 ms, secure true

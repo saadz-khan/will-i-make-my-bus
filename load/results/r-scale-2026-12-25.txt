@@ -1,0 +1,102 @@
+Automatic scaling on a one-node Kubernetes cluster (kind, v1.36.4) on one laptop. load/scale.sh all, 25 December 2026, fresh cluster.
+Copies may grow from 2 to 6. "Finished" counts every reply, also refusals. (Part 10 was redone afterwards from 6 copies: see the end.)
+
+12:28:10  1. Cache working, 20,000 a second for 60 s: scaling should do nothing
+   asked 20000/s, finished 20000/s, 0 failed or unsent of 1200000, half under 0.1 ms, slowest 1% over 252.4 ms, worst 1056.5 ms
+   API copies: 2
+   cache answers with: nothing, it is off
+12:29:30  2. Cache broken, scaling OFF, 40000 a second for 45 s
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 1800000, half under 0.1 ms, slowest 1% over 1.4 ms, worst 115.5 ms
+12:31:17  3. Cache broken, scaling ON, same traffic for 120 s, one API copy killed after 80 s
+   0 s: 2 ready
+   10 s: 4 ready
+   24 s: 6 ready
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 1200000, half under 0.2 ms, slowest 1% over 1 ms, worst 27.7 ms
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 1200000, half under 0.2 ms, slowest 1% over 0.8 ms, worst 17 ms
+   (killed one)
+   81 s: 5 ready
+   83 s: 6 ready
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 1200000, half under 0.2 ms, slowest 1% over 2.6 ms, worst 114.4 ms
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 1200000, half under 0.2 ms, slowest 1% over 0.9 ms, worst 29.1 ms
+12:33:26  4. Traffic drops to 2,000 a second: copies should go away without failing anyone
+   442 s: 2 ready
+   asked 2000/s, finished 2000/s, 0 failed or unsent of 840000, half under 0.1 ms, slowest 1% over 0.3 ms, worst 34.4 ms
+   API copies: 2
+   cache answers with: MISS
+12:40:46  cache working again
+   cache answers with: nothing, it is off
+12:42:17  5. Cache broken and each copy held to half a processor, 40000 a second, scaling OFF
+   asked 40000/s, finished 40000/s, 1208147 failed or unsent of 2400000, half under 209.6 ms, slowest 1% over 9333.9 ms, worst 9881.1 ms
+   copy ready 1/1, restarts 0
+   copy ready 1/1, restarts 0
+12:44:20  6. The same with scaling ON
+   0 s: 2 ready
+   7 s: 4 ready
+   22 s: 6 ready
+   asked 40000/s, finished 40000/s, 11 failed or unsent of 800000, half under 0.2 ms, slowest 1% over 257.8 ms, worst 1003.8 ms
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 800000, half under 0.2 ms, slowest 1% over 63.2 ms, worst 183.2 ms
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 800000, half under 0.2 ms, slowest 1% over 34.3 ms, worst 121 ms
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 800000, half under 0.2 ms, slowest 1% over 1 ms, worst 14 ms
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 800000, half under 0.2 ms, slowest 1% over 11.1 ms, worst 58.5 ms
+   asked 40000/s, finished 40000/s, 0 failed or unsent of 800000, half under 0.2 ms, slowest 1% over 23.3 ms, worst 115.5 ms
+   cache answers with: MISS
+12:46:57  7. 250000 warnings at once, buses in 1.5 minutes, scaling OFF (2 senders)
+   warnings queued: 250000
+   0 s: 2 ready
+   finished after 82 s: sent 216264, too late 33736; phones: 216264 riders reached, 0 repeats
+12:48:33  8. The same with scaling ON
+   warnings queued: 250000
+   0 s: 4 ready
+   13 s: 6 ready
+   finished after 45 s: sent 250000; phones: 250000 riders reached, 0 repeats
+12:54:11  9. Again, killing two senders in the middle, buses in 10 minutes
+   warnings queued: 250000
+   0 s: 2 ready
+   7 s: 4 ready
+   22 s: 6 ready
+   (killed two)
+   25 s: 4 ready
+   27 s: 6 ready
+   finished after 43 s: sent 250000; phones: 250000 riders reached, 0 repeats
+12:59:57  10. The numbers disappear during a burst: the autoscaler should hold still, not shrink
+   warnings queued: 60000
+   0 s: 2 ready
+   finished after 24 s: sent 60000; phones: 60000 riders reached, 0 repeats
+   sender copies: 2
+
+T                      WHAT
+2026-12-25T18:27:08Z   New size: 2; reason: Current number of replicas below Spec.MinReplicas
+2026-12-25T18:27:08Z   New size: 2; reason: Current number of replicas below Spec.MinReplicas
+2026-12-25T18:44:24Z   New size: 4; reason: All metrics below target
+2026-12-25T18:44:39Z   New size: 6; reason: cpu resource utilization (percentage of request) above target
+2026-12-25T18:48:39Z   New size: 4; reason: All metrics below target
+2026-12-25T18:51:39Z   New size: 2; reason: All metrics below target
+2026-12-25T18:54:25Z   New size: 4; reason: external metric warnings_waiting(nil) above target
+2026-12-25T18:54:40Z   New size: 6; reason: external metric warnings_waiting(nil) above target
+2026-12-25T18:59:55Z   New size: 2; reason: All metrics below target
+13:00:27  done in 32 minutes
+
+== part 10 again, from 6 copies ==
+13:03:58  10. The numbers disappear while 6 senders run: with no numbers for 7 minutes the autoscaler should hold still, not shrink
+   warnings queued: 250000
+   0 s: 2 ready
+   5 s: 4 ready
+   18 s: 6 ready
+   finished after 44 s: sent 250000; phones: 250000 riders reached, 0 repeats
+   sender copies with no numbers for 7 minutes: 6
+   warnings queued: 60000
+   0 s: 6 ready
+   finished after 9 s: sent 60000; phones: 60000 riders reached, 0 repeats
+   numbers back, queue empty, sender copies: 2
+
+T                      WHAT
+2026-12-25T18:27:08Z   New size: 2; reason: Current number of replicas below Spec.MinReplicas
+2026-12-25T18:27:08Z   New size: 2; reason: Current number of replicas below Spec.MinReplicas
+2026-12-25T18:44:24Z   New size: 4; reason: All metrics below target
+2026-12-25T18:44:39Z   New size: 6; reason: cpu resource utilization (percentage of request) above target
+2026-12-25T18:48:39Z   New size: 4; reason: All metrics below target
+2026-12-25T18:51:39Z   New size: 2; reason: All metrics below target
+2026-12-25T19:04:10Z   New size: 4; reason: external metric warnings_waiting(nil) above target
+2026-12-25T19:04:25Z   New size: 6; reason: external metric warnings_waiting(nil) above target
+2026-12-25T19:12:10Z   New size: 2; reason: All metrics below target
+13:12:17  done in 8 minutes

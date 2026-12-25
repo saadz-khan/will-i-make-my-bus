@@ -1,0 +1,24 @@
+== 1000 warnings, 1 sender
+{"watches":1000,"buses":1000,"queued":1000,"second_planner_same_moment":-1,"plan_ms":34,"planned_at":1798159829195}
+{"replanned_same_snapshot":0,"ms":8}
+kills=0 sent=1000 | seconds from start of sending: 1.6 | tries 1000
+phones: {"riders":1000,"repeats":0,"busy":0,"gone":0,"first":1798159829842,"last":1798159830593}
+warnings sent after they stopped being useful: 0
+== 10000 warnings, 1 sender
+{"watches":10000,"buses":6000,"queued":10000,"second_planner_same_moment":-1,"plan_ms":275,"planned_at":1798159833061}
+{"replanned_same_snapshot":0,"ms":18}
+kills=0 sent=10000 | seconds from start of sending: 8.5 | tries 10000
+phones: {"riders":10000,"repeats":0,"busy":0,"gone":0,"first":1798159833646,"last":1798159841459}
+warnings sent after they stopped being useful: 0
+== 100000 warnings, 1 sender
+{"watches":100000,"buses":6000,"queued":100000,"second_planner_same_moment":-1,"plan_ms":3319,"planned_at":1798159847214}
+{"replanned_same_snapshot":0,"ms":48}
+kills=0 sent=100000 | seconds from start of sending: 76.6 | tries 100000
+phones: {"riders":100000,"repeats":0,"busy":0,"gone":0,"first":1798159847695,"last":1798159923596}
+warnings sent after they stopped being useful: 0
+== 100000 warnings, 3 senders
+{"watches":100000,"buses":6000,"queued":100000,"second_planner_same_moment":-1,"plan_ms":3005,"planned_at":1798159928946}
+{"replanned_same_snapshot":0,"ms":45}
+kills=0 sent=100000 | seconds from start of sending: 25.4 | tries 100000
+phones: {"riders":100000,"repeats":0,"busy":0,"gone":0,"first":1798159929464,"last":1798159954352}
+warnings sent after they stopped being useful: 0

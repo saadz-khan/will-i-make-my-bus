@@ -1,0 +1,12 @@
+{"name":"origin-rep","asked":1000,"got":1000,"p50":0.1,"p95":0.5,"p99":1.9,"p999":5.8,"max":8.9,"codes":{"200":8000},"cache":{},"unsent":0,"broken":0,"mbps":15}
+{"name":"origin-rep","asked":1000,"got":1000,"p50":0.1,"p95":0.2,"p99":0.5,"p999":2.6,"max":4.3,"codes":{"200":8000},"cache":{},"unsent":0,"broken":0,"mbps":16}
+{"name":"origin-rep","asked":1000,"got":1000,"p50":0.1,"p95":0.2,"p99":0.8,"p999":5.1,"max":11.2,"codes":{"200":8000},"cache":{},"unsent":0,"broken":0,"mbps":15}
+{"name":"origin-rep","asked":10000,"got":10000,"p50":0.1,"p95":2.9,"p99":22.1,"p999":58.9,"max":68.7,"codes":{"200":80000},"cache":{},"unsent":0,"broken":0,"mbps":155}
+{"name":"origin-rep","asked":10000,"got":10000,"p50":0.1,"p95":0.3,"p99":1.9,"p999":6.7,"max":10.3,"codes":{"200":80000},"cache":{},"unsent":0,"broken":0,"mbps":155}
+{"name":"origin-rep","asked":10000,"got":10000,"p50":0,"p95":0.4,"p99":4.2,"p999":14.9,"max":24.7,"codes":{"200":80000},"cache":{},"unsent":0,"broken":0,"mbps":156}
+{"name":"origin-rep","asked":30000,"got":30000,"p50":0,"p95":0.2,"p99":1.9,"p999":9.1,"max":14.1,"codes":{"200":240000},"cache":{},"unsent":0,"broken":0,"mbps":466}
+{"name":"origin-rep","asked":30000,"got":30000,"p50":0,"p95":0.6,"p99":3.5,"p999":7.9,"max":13.4,"codes":{"200":240000},"cache":{},"unsent":0,"broken":0,"mbps":465}
+{"name":"origin-rep","asked":30000,"got":30000,"p50":0,"p95":1.2,"p99":6.3,"p999":24.7,"max":29.2,"codes":{"200":240000},"cache":{},"unsent":0,"broken":0,"mbps":465}
+{"name":"origin-rep","asked":50000,"got":50000,"p50":0.1,"p95":7.1,"p99":34,"p999":47.4,"max":54.5,"codes":{"200":400000},"cache":{},"unsent":0,"broken":0,"mbps":770}
+{"name":"origin-rep","asked":50000,"got":50000,"p50":0.1,"p95":8.7,"p99":21.3,"p999":28.8,"max":33,"codes":{"200":400000},"cache":{},"unsent":0,"broken":0,"mbps":766}
+{"name":"origin-rep","asked":50000,"got":50000,"p50":0,"p95":3.1,"p99":13.2,"p999":19.3,"max":23.1,"codes":{"200":400000},"cache":{},"unsent":0,"broken":0,"mbps":767}

@@ -1,0 +1,42 @@
+06:38:13 nothing broken
+06:38:53 power cut to server b, whose database is in charge
+06:39:38 server b switched back on
+ Container wimilab-b-front-1 Started 
+06:39:57 network cable pulled from server a, whose database is in charge
+06:40:42 cable back in
+06:41:02 new version: both servers' programs restarted one by one
+06:42:58 server A's collector freezes
+06:44:38 unfrozen
+06:44:53 the city's site is down
+06:45:53 the city sends files cut in half
+06:46:53 city back
+06:47:13 the watcher machine is off
+06:47:43 watcher back
+06:47:50 database program alone crashes on server b
+06:48:25 started again
+06:48:38 BOTH servers lose power
+06:49:08 both switched back on
+ Container wimilab-a-planner-1 Started 
+ Container wimilab-b-front-1 Started 
+06:49:35 end
+warnings confirmed to riders: 12496, missing from the database at the end: 0
+what happened                                                       answers  failed  p99 ms  oldest  saved refused no saving for
+nothing broken                                                        80006       0       2     39s    800       0           0 s  
+power cut to server b, whose database is in charge                    89994       0       4     39s    646     254          12 s  {'save 502': 244, 'save 504': 10}
+server b switched back on                                             38004       0       2     42s    380       0           0 s  
+network cable pulled from server a, whose database is in charge       89994       0       3     36s    731     169           8 s  {'save 502': 158, 'save 504': 11}
+cable back in                                                         40004       0       3     30s    400       0           0 s  
+new version: both servers' programs restarted one by one             231994       0      25     42s   2320       0           0 s  
+server A's collector freezes                                         200004       0       3     57s   2000       0           0 s  
+unfrozen                                                              29999       0       1     39s    300       0           0 s  
+the city's site is down                                              120005       0       2     57s   1200       0           0 s  
+the city sends files cut in half                                     120000       0      35     57s   1200       0           0 s  
+city back                                                             40000       0       2     33s    400       0           0 s  
+the watcher machine is off                                            59998       0       2     29s    600       0           0 s  
+watcher back                                                          14002       0       2     33s    140       0           0 s  
+database program alone crashes on server b                            70004       0       3     33s    462     238          11 s  {'save 503': 6, 'save 502': 232}
+started again                                                         25992       0       2     34s    260       0           0 s  
+BOTH servers lose power                                               60004       0      47     64s     10     590          29 s  {'save 502': 589, 'save 504': 1}
+both switched back on                                                 33994       0       3     68s    260      80           4 s  {'save 502': 80}
+all: 1359746 answers, 0 failed (0.0000%)
+SECONDS_=1000 load/lab.sh  1.44s user 1.11s system 0% cpu 11:32.88 total
