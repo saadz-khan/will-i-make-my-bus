@@ -1,0 +1,38 @@
+{
+  "name": "willimakeit",
+  "version": "0.2.0",
+  "description": "Tells Calgary bus riders when to leave, and how sure it is.",
+  "license": "MIT",
+  "author": "Saad Zafar Khan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saadz-khan/willimakeit.git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node web/build.mjs",
+    "types": "tsc -p .",
+    "test": "node --test tests/plan.test.ts tests/ops.test.ts tests/system.test.ts",
+    "e2e": "node --test tests/phone.e2e.ts",
+    "check": "scripts/check.sh"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "axe-core": "4.11.0",
+    "esbuild": "0.28.1",
+    "playwright-core": "1.57.0",
+    "typescript": "5.9.3"
+  }
+}

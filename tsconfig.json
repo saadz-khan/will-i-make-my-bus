@@ -1,0 +1,3 @@
+{ "compilerOptions": { "target": "es2023", "module": "nodenext", "moduleResolution": "nodenext", "strict": true, "noEmit": true, "skipLibCheck": true,
+  "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "jsx": "react-jsx", "lib": ["es2023", "dom", "dom.iterable"], "types": ["node"], "noUnusedLocals": true },
+  "include": ["api", "notifier", "shared", "ops", "web/src", "model", "tests"] }
