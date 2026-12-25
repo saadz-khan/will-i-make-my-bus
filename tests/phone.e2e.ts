@@ -71,7 +71,7 @@ async function trip(p: Page, from: string, to: string, by: string) { await p.get
 const big = (p: Page) => p.locator(".answer .big").innerText();
 const min = (s: string) => { const m = /(\d+):(\d+) (am|pm)/.exec(s)!; return (+m[1] % 12 + (m[3] === "pm" ? 12 : 0)) * 60 + +m[2]; };
 const later = async (p: Page, seconds: number) => { shift += seconds; await p.clock.runFor(seconds * 1000); }; // time passes for the phone and the server
-const snap = async (p: Page, name: string) => { if (shots) await p.screenshot({ path: join(shots, name + ".png"), fullPage: true }); };
+const snap = async (p: Page, name: string) => { if (shots) await p.evaluate(() => document.querySelector<HTMLElement>("input[type=time]:focus, button:focus")?.blur()), await p.screenshot({ path: join(shots, name + ".png"), fullPage: true }); };
 async function clean(p: Page, where: string) {
   await p.evaluate(axe);
   const r = await p.evaluate(() => (window as any).axe.run(document, { resultTypes: ["violations"] }));

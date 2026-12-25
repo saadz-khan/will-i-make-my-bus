@@ -36,16 +36,14 @@ Measured on 25 December 2026, on simulated servers on one laptop. Raw results ar
 ## How it's built
 
 ```mermaid
-flowchart LR
-  city[City of Calgary<br>live bus feed] --> collect[Collector<br>refuses damaged files]
+flowchart TB
+  city[City of Calgary live bus feed] --> collect[Collector: refuses damaged files]
+  collect --> history[(Recorded days)] --> learn[Nightly learning: how wrong were the times?]
   collect --> answers[(One answer file)]
-  collect --> history[(Recorded days)]
-  history --> learn[Nightly learning<br>how wrong were the times?]
   learn --> answers
-  answers --> api[API<br>answers from memory]
-  api --> cdn[Cache] --> phone[Phone<br>works out the trip]
-  phone -- "warn me" --> db[(Postgres)]
-  answers --> plan[Planner] --> db --> send[Senders] -- "your bus is early" --> phone
+  answers --> api[API: answers from memory] --> cdn[Cache] --> phone[Phone: works out your trip]
+  answers --> plan[Planner: whose bus moved?] --> db[(Postgres queue)] --> send[Senders] -- your bus is early --> phone
+  phone -. warn me .-> db
 ```
 
 - **Your trip stays on your phone.** The server only hands out times for groups of stops. It learns one bus and one stop, and only if you ask for a warning.
