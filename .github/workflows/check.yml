@@ -1,0 +1,17 @@
+name: check
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npx playwright-core install --with-deps chromium
+      - run: scripts/check.sh
+      - run: docker build -f deploy/Dockerfile --target node -t willimakeit-node . && docker build -f deploy/Dockerfile --target python -t willimakeit-python . && docker build -f deploy/Dockerfile --target edge -t willimakeit-edge .
