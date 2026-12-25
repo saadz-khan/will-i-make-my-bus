@@ -1,0 +1,68 @@
+# Run by scripts/check.sh with Prometheus's own test tool. Each case is something that happened or could.
+rule_files: [alerts.yml]
+evaluation_interval: 15s
+tests:
+  - name: all well, nothing fires
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api",instance="a"}', values: "1x80" }
+      - { series: 'up{job="api",instance="b"}', values: "1x80" }
+      - { series: 'up{job="warnings",instance="p"}', values: "1x80" }
+      - { series: 'boards_built_age_seconds{instance="a"}', values: "15x80" }
+      - { series: 'boards_data_age_seconds{instance="a"}', values: "30x80" }
+      - { series: 'api_requests_total{kind="board",code="200"}', values: "0+765x80" }
+      - { series: 'planner_idle_seconds', values: "1x80" }
+      - { series: 'oldest_unsent_warning_seconds', values: "0x80" }
+      - { series: 'timetable_days_left', values: "79x80" }
+    promql_expr_test: [{ expr: 'count(ALERTS) or vector(0)', eval_time: 20m, exp_samples: [{ labels: "{}", value: 0 }] }]
+  - name: both API copies die (25 December test, where nothing paged)
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api",instance="a"}', values: "1x4 0x40" }
+      - { series: 'up{job="api",instance="b"}', values: "1x4 0x40" }
+      - { series: 'up{job="warnings"}', values: "1x44" }
+      - { series: 'boards_built_age_seconds', values: "15x4 stale" }
+    promql_expr_test:
+      - { expr: 'ALERTS{alertstate="firing"}', eval_time: 3m, exp_samples: [{ labels: 'ALERTS{alertname="ApiDown",alertstate="firing",severity="page"}', value: 1 }] }
+  - name: one copy dies, a ticket and not a page
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api",instance="a"}', values: "1x60" }
+      - { series: 'up{job="api",instance="b"}', values: "0x60" }
+      - { series: 'up{job="warnings"}', values: "1x60" }
+    promql_expr_test: [{ expr: 'ALERTS{alertstate="firing"}', eval_time: 10m, exp_samples: [{ labels: 'ALERTS{alertname="ApiCopyDown",alertstate="firing",severity="ticket"}', value: 1 }] }]
+  - name: the city goes quiet, nobody is woken
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api"}', values: "1x80" }
+      - { series: 'up{job="warnings"}', values: "1x80" }
+      - { series: 'boards_built_age_seconds', values: "15x80" }
+      - { series: 'boards_data_age_seconds', values: "30+15x80" }
+      - { series: 'planner_idle_seconds', values: "1x80" }
+    promql_expr_test: [{ expr: 'ALERTS{alertstate="firing"}', eval_time: 15m, exp_samples: [{ labels: 'ALERTS{alertname="NoLiveCityData",alertstate="firing",severity="ticket"}', value: 1 }] }]
+  - name: one API copy is stuck on an old file while the other is fine
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api"}', values: "1x40" }
+      - { series: 'up{job="warnings"}', values: "1x40" }
+      - { series: 'boards_built_age_seconds{instance="a"}', values: "15x40" }
+      - { series: 'boards_built_age_seconds{instance="b"}', values: "15+15x40" }
+    promql_expr_test: [{ expr: 'ALERTS{alertstate="firing"}', eval_time: 5m, exp_samples: [{ labels: 'ALERTS{alertname="AnswersStoppedUpdating",alertstate="firing",severity="page"}', value: 1 }] }]
+  - name: the sender dies
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api"}', values: "1x40" }
+      - { series: 'up{job="warnings",instance="planner"}', values: "1x40" }
+      - { series: 'up{job="warnings",instance="sender"}', values: "0x40" }
+    promql_expr_test: [{ expr: 'ALERTS{alertstate="firing"}', eval_time: 5m, exp_samples: [{ labels: 'ALERTS{alertname="WarningsLate",alertstate="firing",severity="page"}', value: 1 }] }]
+  - name: errors and a broken cache
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api"}', values: "1x80" }
+      - { series: 'up{job="warnings"}', values: "1x80" }
+      - { series: 'api_requests_total{kind="board",code="200"}', values: "0+3300x80" }
+      - { series: 'api_requests_total{kind="board",code="503"}', values: "0+450x80" }
+      - { series: 'timetable_days_left', values: "9x80" }
+    promql_expr_test:
+      - { expr: 'count(ALERTS{alertstate="firing",alertname=~"ApiErrorBudgetBurning|CacheNotWorking"})', eval_time: 12m, exp_samples: [{ labels: "{}", value: 2 }] }
+      - { expr: 'ALERTS{alertname="TimetableRunningOut"}', eval_time: 12m, exp_samples: [{ labels: 'ALERTS{alertname="TimetableRunningOut",alertstate="pending",severity="ticket"}', value: 1 }] }

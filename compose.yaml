@@ -1,0 +1,62 @@
+# The whole system on one machine:  docker compose up      then open http://localhost:8088
+# DATA holds the feed recordings and the learned model. PORT changes the address.
+name: willimakeit
+x-node: &node
+  image: node:24-alpine
+  user: node
+  restart: "no"
+  stop_grace_period: 20s # the API leaves the pool for 5 s, then finishes open requests
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  volumes: [".:/app:ro", "${DATA:-~/Developer/willimakeit-data}:/data:ro"]
+  environment: &env
+    DATABASE_URL: postgres://postgres:local@db/wimi # throwaway local password; real ones come from the host's secret store
+    BOARDS: /data/${ANSWERS:-live}/boards.bin
+    LEARNED: /data/model/
+    VAPID_PUBLIC: ${VAPID_PUBLIC:-}
+    VAPID_KEY: ${VAPID_KEY:-}
+    VAPID_CONTACT: ${VAPID_CONTACT:-}
+    PUSH_HOSTS: ${PUSH_HOSTS:-fcm.googleapis.com,web.push.apple.com,updates.push.services.mozilla.com,.notify.windows.com}
+    PUSH_INSECURE: ${PUSH_INSECURE:-}
+  depends_on: { migrate: { condition: service_completed_successfully } }
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: local, POSTGRES_DB: wimi }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "wimi", "-h", "127.0.0.1"], interval: 2s, retries: 30 }
+  migrate:
+    <<: *node
+    command: node /app/notifier/migrate.ts
+    depends_on: { db: { condition: service_healthy } }
+  api1: { <<: *node, command: node /app/api/server.ts, mem_limit: 256m, cpus: 1 }
+  api2: { <<: *node, command: node /app/api/server.ts, mem_limit: 256m, cpus: 1 }
+  planner: { <<: *node, command: node /app/notifier/planner.ts, mem_limit: 256m }
+  sender: { <<: *node, command: node /app/notifier/worker.ts, mem_limit: 256m }
+  edge:
+    image: nginx:1.30.6
+    read_only: true
+    user: nginx
+    cap_drop: [ALL]
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: ["./deploy/edge.conf:/etc/nginx/nginx.conf:ro", "./deploy/compose/upstream.conf:/etc/nginx/upstream.conf:ro", "./web/dist:/web:ro"]
+    ports: ["127.0.0.1:${PORT:-8088}:8080"]
+    depends_on: [api1, api2]
+  # docker compose --profile monitoring up      Prometheus on 9091, dashboard on 3901
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.17.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=30d"]
+    read_only: true
+    cap_drop: [ALL]
+    volumes: ["./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "./deploy/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro", "metrics:/prometheus"]
+    ports: ["127.0.0.1:${PROM_PORT:-9091}:9090"]
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:13.4.1
+    cap_drop: [ALL]
+    environment: { GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer, GF_AUTH_DISABLE_LOGIN_FORM: "true", GF_ANALYTICS_REPORTING_ENABLED: "false", GF_ANALYTICS_CHECK_FOR_UPDATES: "false", GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false", GF_PLUGINS_PREINSTALL_DISABLED: "true" }
+    volumes: ["./deploy/monitoring/grafana:/etc/grafana/provisioning:ro"]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3901}:3000"]
+volumes: { db: {}, metrics: {} }

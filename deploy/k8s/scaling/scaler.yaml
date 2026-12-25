@@ -1,0 +1,53 @@
+# Test only: gives the autoscaler its numbers without installing metrics-server or KEDA. `scripts/k8s.sh scaling` fills in CA.
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: scaler, namespace: willimakeit }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: willimakeit-scaler }
+rules:
+  - { apiGroups: [""], resources: [nodes, pods], verbs: [get, list] }
+  - { apiGroups: [""], resources: [nodes/proxy, nodes/metrics], verbs: [get] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: willimakeit-scaler }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: willimakeit-scaler }
+subjects: [{ kind: ServiceAccount, name: scaler, namespace: willimakeit }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: scaler, namespace: willimakeit }
+spec:
+  selector: { matchLabels: { app: scaler } }
+  template:
+    metadata: { labels: { app: scaler } }
+    spec:
+      serviceAccountName: scaler
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: scaler
+          image: willimakeit-node:dev
+          args: ["node", "ops/scaler.ts"]
+          env: [{ name: TLS, value: /tls }, { name: DATABASE_URL, valueFrom: { secretKeyRef: { name: willimakeit, key: DATABASE_URL } } }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8443, scheme: HTTPS }, periodSeconds: 3 }
+          resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { memory: 256Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tls, mountPath: /tls, readOnly: true }]
+      volumes: [{ name: tls, secret: { secretName: scaler-tls } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: scaler, namespace: willimakeit }
+spec: { selector: { app: scaler }, ports: [{ port: 443, targetPort: 8443 }] }
+---
+apiVersion: apiregistration.k8s.io/v1
+kind: APIService
+metadata: { name: v1beta1.metrics.k8s.io }
+spec: { group: metrics.k8s.io, version: v1beta1, groupPriorityMinimum: 100, versionPriority: 100, caBundle: CA, service: { name: scaler, namespace: willimakeit } }
+---
+apiVersion: apiregistration.k8s.io/v1
+kind: APIService
+metadata: { name: v1beta1.external.metrics.k8s.io }
+spec: { group: external.metrics.k8s.io, version: v1beta1, groupPriorityMinimum: 100, versionPriority: 100, caBundle: CA, service: { name: scaler, namespace: willimakeit } }

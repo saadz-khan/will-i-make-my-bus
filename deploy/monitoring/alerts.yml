@@ -1,0 +1,45 @@
+# "page" means riders are affected now. "ticket" can wait for morning. Each one points at the runbook.
+# A dead program reports nothing, and "nothing > 120" is never true. So being up is checked separately, first.
+groups:
+  - name: riders
+    rules:
+      - alert: ApiDown
+        expr: absent(up{job="api"}) or sum(up{job="api"}) == 0
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "Every API copy is down. The edge can show old answers for 10 minutes.", runbook: "docs/runbook.md#apidown" }
+      - alert: AnswersStoppedUpdating
+        expr: max(boards_built_age_seconds) > 120
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "An API copy has had no new answers for 2 minutes.", runbook: "docs/runbook.md#answersstoppedupdating" }
+      - alert: ApiErrorBudgetBurning
+        expr: sum(rate(api_requests_total{kind=~"board|day",code=~"5.."}[5m])) / sum(rate(api_requests_total{kind=~"board|day"}[5m])) > 0.05
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "Over 5% of bus-time answers are failing.", runbook: "docs/runbook.md#apierrorbudgetburning" }
+      - alert: WarningsLate
+        expr: max(oldest_unsent_warning_seconds) > 60 or max(planner_idle_seconds) > 120 or absent(up{job="warnings"}) or min(up{job="warnings"}) == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "Early-bus warnings are not going out on time.", runbook: "docs/runbook.md#warningslate" }
+      - alert: ApiCopyDown
+        expr: sum(up{job="api"}) < count(up{job="api"}) and sum(up{job="api"}) > 0
+        for: 5m
+        labels: { severity: ticket }
+        annotations: { summary: "One API copy is down. Riders are fine, but there is no spare.", runbook: "docs/runbook.md#apicopydown" }
+      - alert: NoLiveCityData
+        expr: min(boards_data_age_seconds) > 180 or min(boards_data_age_seconds) != min(boards_data_age_seconds) # NaN: timetable only
+        for: 5m
+        labels: { severity: ticket }
+        annotations: { summary: "Riders are seeing the printed timetable.", runbook: "docs/runbook.md#nolivecitydata" }
+      - alert: CacheNotWorking
+        expr: sum(rate(api_requests_total{kind="board"}[5m])) > 200
+        for: 5m
+        labels: { severity: ticket }
+        annotations: { summary: "The API sees far more than the 57 requests a second the cache should allow.", runbook: "docs/runbook.md#cachenotworking" }
+      - alert: TimetableRunningOut
+        expr: min(timetable_days_left) < 14 or min(timetable_days_left) != min(timetable_days_left) # NaN: we do not know, which is as bad
+        for: 1h
+        labels: { severity: ticket }
+        annotations: { summary: "The city's timetable ends in under 14 days, or we cannot tell when it ends.", runbook: "docs/runbook.md#timetablerunningout" }

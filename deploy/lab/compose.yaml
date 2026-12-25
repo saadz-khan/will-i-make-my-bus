@@ -1,0 +1,49 @@
+# Pretend hosting on this Mac: two servers, a watcher, a CDN, the city, the phone company. Start it with scripts/lab.sh up.
+# A "machine" is one network address plus everything that runs on it. scripts/lab.sh cuts power to all of it at once.
+name: wimilab
+x-node: &node { image: node:24-alpine, user: node, read_only: true, cap_drop: [ALL], security_opt: ["no-new-privileges:true"], stop_grace_period: 20s, restart: "no" }
+x-env: &env
+  DATABASE_URL: postgres://postgres:lab@a/wimi,postgres://postgres:lab@b/wimi # throwaway lab password
+  BOARDS: /data/live/boards.bin
+  LEARNED: /learned/
+  VAPID_PUBLIC: ${VAPID_PUBLIC:-}
+  VAPID_KEY: ${VAPID_KEY:-}
+  VAPID_CONTACT: ${VAPID_CONTACT:-}
+  PUSH_HOSTS: push
+  PUSH_INSECURE: "1"
+  LEASE_S: "8"
+x-a: &a { network_mode: "service:a", cgroup_parent: /wimi-a, labels: [machine=a] }
+x-b: &b { network_mode: "service:b", cgroup_parent: /wimi-b, labels: [machine=b] }
+x-sources: &src "../..:/app:ro"
+x-learned: &learned "${DATA}/model:/learned:ro"
+x-db: &db { image: postgres:17-alpine, user: postgres, entrypoint: [bash, /keeper.sh], restart: "no", stop_grace_period: 15s }
+x-front: &front { image: nginx:1.30.6, user: nginx, read_only: true, cap_drop: [ALL], tmpfs: ["/tmp:mode=1777"], restart: "no" }
+x-collector: &collector { image: python:3.11-slim, user: "1000", read_only: true, cap_drop: [ALL], environment: { CITY_URL: "http://city/download/%s", PYTHONDONTWRITEBYTECODE: "1" }, command: [python, /app/ingest/run.py, --gtfs, /data/live-gtfs/calgary.zip, --out, /data/live, --days, /learned/days], restart: "no" }
+services:
+  # ---- server A
+  a: { image: "kindest/node@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed", entrypoint: [sleep, infinity], cap_add: [NET_ADMIN], cgroup_parent: /wimi-a, labels: [machine=a], networks: { lab: { ipv4_address: 10.77.0.11 } }, init: true }
+  a-db: { <<: [*a, *db], environment: { ME: a, REFEREE: "m:7000", POSTGRES_PASSWORD: lab, POSTGRES_DB: wimi }, volumes: ["a-db:/var/lib/postgresql/data", "./keeper.sh:/keeper.sh:ro"], depends_on: [a, m] }
+  a-collector: { <<: [*a, *collector], volumes: [*src, "a-data:/data", *learned], depends_on: [a, city] }
+  a-api: { <<: [*a, *node], command: node /app/api/server.ts, environment: { <<: *env, PORT: "8081", PEER: "http://b:8081" }, volumes: [*src, "a-data:/data:ro", *learned], depends_on: [a] }
+  a-planner: { <<: [*a, *node], command: sh -c "until node /app/notifier/migrate.ts; do sleep 1; done; exec node /app/notifier/planner.ts", environment: { <<: *env, METRICS_PORT: "9101" }, volumes: [*src, "a-data:/data:ro"], depends_on: [a-db] }
+  a-sender: { <<: [*a, *node], command: node /app/notifier/worker.ts, environment: { <<: *env, METRICS_PORT: "9102" }, volumes: [*src], depends_on: [a-db] }
+  a-front: { <<: [*a, *front], volumes: ["../edge.conf:/etc/nginx/nginx.conf:ro", "${OUT}/upstream-a.conf:/etc/nginx/upstream.conf:ro", "../../web/dist:/web:ro"], depends_on: [a-api] }
+  # ---- server B: the same
+  b: { image: "kindest/node@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed", entrypoint: [sleep, infinity], cap_add: [NET_ADMIN], cgroup_parent: /wimi-b, labels: [machine=b], networks: { lab: { ipv4_address: 10.77.0.12 } }, init: true }
+  b-db: { <<: [*b, *db], environment: { ME: b, REFEREE: "m:7000", POSTGRES_PASSWORD: lab, POSTGRES_DB: wimi }, volumes: ["b-db:/var/lib/postgresql/data", "./keeper.sh:/keeper.sh:ro"], depends_on: [b, m] }
+  b-collector: { <<: [*b, *collector], volumes: [*src, "b-data:/data", *learned], depends_on: [b, city] }
+  b-api: { <<: [*b, *node], command: node /app/api/server.ts, environment: { <<: *env, PORT: "8081", PEER: "http://a:8081" }, volumes: [*src, "b-data:/data:ro", *learned], depends_on: [b] }
+  b-planner: { <<: [*b, *node], command: sh -c "until node /app/notifier/migrate.ts; do sleep 1; done; exec node /app/notifier/planner.ts", environment: { <<: *env, METRICS_PORT: "9101" }, volumes: [*src, "b-data:/data:ro"], depends_on: [b-db] }
+  b-sender: { <<: [*b, *node], command: node /app/notifier/worker.ts, environment: { <<: *env, METRICS_PORT: "9102" }, volumes: [*src], depends_on: [b-db] }
+  b-front: { <<: [*b, *front], volumes: ["../edge.conf:/etc/nginx/nginx.conf:ro", "${OUT}/upstream-b.conf:/etc/nginx/upstream.conf:ro", "../../web/dist:/web:ro"], depends_on: [b-api] }
+  # ---- the small third machine: decides which database is in charge, and watches everything
+  m: { <<: *node, command: node /app/deploy/lab/referee.ts, environment: { DB: "postgres://postgres:lab@HOST/wimi" }, volumes: [*src, "m-state:/state"], networks: { lab: { ipv4_address: 10.77.0.13 } }, labels: [machine=m], user: root, ports: ["127.0.0.1:9093:9090"] }
+  m-prometheus: { image: "prom/prometheus:v3.17.0", network_mode: "service:m", labels: [machine=m], command: ["--config.file=/etc/prometheus/prometheus.yml"], volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro", "../monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro"], depends_on: [m] }
+  # ---- the outside world
+  cdn: { <<: *front, volumes: ["./cdn.conf:/etc/nginx/nginx.conf:ro", "${OUT}/tls:/tls:ro"], networks: { lab: { ipv4_address: 10.77.0.20 } }, ports: ["127.0.0.1:8443:8443"], depends_on: [a, b] }
+  city: { image: node:24-alpine, command: node /app/deploy/lab/city.mjs, volumes: [*src, "${DATA}:/data:ro"], networks: [lab] }
+  push: { image: node:24-alpine, command: node /app/load/push.mjs, volumes: [*src], networks: [lab], environment: { MOOD: '{"ms":60,"busy":0.02}' } }
+  cell: { image: "kindest/node@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed", entrypoint: [sleep, infinity], init: true, cap_add: [NET_ADMIN], networks: [lab], ports: ["127.0.0.1:8444:8443"] } # phones that come through here get a bad signal
+  cell-relay: { image: nginx:1.30.6, network_mode: "service:cell", command: [nginx, -g, "daemon off;"], volumes: ["./cell.conf:/etc/nginx/nginx.conf:ro"], depends_on: [cell, cdn] }
+networks: { lab: { driver: bridge, ipam: { config: [{ subnet: 10.77.0.0/24 }] } } }
+volumes: { a-db: {}, b-db: {}, a-data: {}, b-data: {}, m-state: {} }

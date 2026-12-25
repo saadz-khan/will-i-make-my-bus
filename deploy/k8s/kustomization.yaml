@@ -1,0 +1,7 @@
+namespace: willimakeit
+resources: [base.yaml, app.yaml]
+configMapGenerator: [{ name: upstream, files: [upstream.conf] }]
+images:
+  - { name: willimakeit-node, newTag: dev }
+  - { name: willimakeit-python, newTag: dev }
+  - { name: willimakeit-edge, newTag: dev }

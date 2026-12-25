@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata: { name: db }
+spec: { clusterIP: None, selector: { app: db }, ports: [{ port: 5432 }] }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: db }
+spec:
+  serviceName: db
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      containers:
+        - name: db
+          image: postgres:17-alpine
+          env: [{ name: POSTGRES_DB, value: wimi }, { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: willimakeit, key: DB_PASSWORD } } }, { name: PGDATA, value: /var/lib/postgresql/data/pg }]
+          readinessProbe: { exec: { command: [pg_isready, -U, postgres, -d, wimi, -h, 127.0.0.1] }, periodSeconds: 3 }
+          resources: { requests: { cpu: 250m, memory: 256Mi }, limits: { memory: 1Gi } }
+          volumeMounts: [{ name: pg, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates: [{ metadata: { name: pg }, spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 5Gi } } } }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: edge, labels: { app: edge } }
+spec:
+  replicas: 2
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: edge } }
+  template:
+    metadata: { labels: { app: edge } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 101, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: edge
+          image: willimakeit-edge
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /, port: http }, periodSeconds: 2 }
+          lifecycle: { preStop: { exec: { command: [sleep, "5"] } } } # leave the pool first; the image then stops nginx gently (SIGQUIT)
+          resources: { requests: { cpu: 250m, memory: 64Mi }, limits: { memory: 512Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: upstream, mountPath: /etc/nginx/upstream.conf, subPath: upstream.conf }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: upstream, configMap: { name: upstream } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: edge }
+spec: { selector: { app: edge }, ports: [{ port: 8080, targetPort: http }] }
