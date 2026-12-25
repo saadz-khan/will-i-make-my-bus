@@ -1,0 +1,14 @@
+/* The only place colours, sizes and spacing are defined. Contrast is checked by scripts/contrast.mjs in CI. */
+:root {
+  color-scheme: light dark;
+  --paper: #f3f6f7; --card: #ffffff; --ink: #10212b; --soft: #4a5d68; --line: #cfd8dd; --edge: #71828d;
+  --go: #0b6047; --go-ink: #ffffff; --hurry: #f5bd1f; --hurry-ink: #211800; --late: #8f1d33; --late-ink: #ffffff; --wait: #dde5e9;
+  --flag: #fff1c9; --flag-ink: #4a3500;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+  --small: 0.875rem; --base: 1rem; --lead: 1.25rem; --head: 1.5rem; --big: clamp(3.5rem, 19vw, 5rem);
+  --round: 12px; --quick: 180ms ease-out;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --paper: #0b1418; --card: #142229; --ink: #e8eff2; --soft: #a3b4bd; --line: #2a3b44; --edge: #7b8f9a;
+  --go: #0f7053; --hurry: #e8b021; --late: #a32a42; --wait: #1b2c34; --flag: #3a2e0c; --flag-ink: #ffe5a3;
+} }
