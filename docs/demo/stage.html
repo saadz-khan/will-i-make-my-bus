@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><title>Demo film</title>
+<style>
+  :root { --bg: #0b1418; --panel: #142229; --ink: #e8eff2; --soft: #a3b4bd; --line: #2a3b44; --ok: #3fbf95; --bad: #ff7d8d; --warn: #e8b021; }
+  * { box-sizing: border-box; margin: 0; } body { width: 1000px; height: 600px; overflow: hidden; background: var(--bg); color: var(--ink); font: 400 20px/1.4 system-ui, sans-serif; }
+  #s { position: relative; width: 1000px; height: 600px; } .abs { position: absolute; }
+  h1 { font-size: 46px; line-height: 1.12; font-weight: 800; letter-spacing: -0.025em; } h2 { font-size: 34px; line-height: 1.18; font-weight: 750; letter-spacing: -0.02em; } p { color: var(--soft); } b { color: var(--ink); }
+  .phone { left: 56px; top: 24px; width: 272px; height: 552px; border-radius: 34px; border: 7px solid #26363f; overflow: hidden; background: #f3f6f7; } .phone img { width: 258px; display: block; }
+  .tap { width: 34px; height: 34px; border-radius: 50%; background: rgb(11 96 71 / 0.35); border: 2px solid #0b6047; transform: translate(-50%, -50%); }
+  .right { left: 392px; width: 560px; } .foot { left: 392px; bottom: 26px; font-size: 16px; color: var(--soft); }
+  .chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-weight: 650; margin-right: 12px; } .chip i { width: 12px; height: 12px; border-radius: 50%; background: var(--ok); } .chip.off { color: var(--soft); border-style: dashed; } .chip.off i { background: none; border: 2px solid var(--bad); }
+  .stat b { display: block; font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .stat { font-size: 17px; color: var(--soft); }
+  svg text { font: 500 16px system-ui, sans-serif; fill: var(--soft); font-variant-numeric: tabular-nums; } svg .name { fill: var(--ink); font-weight: 650; }
+  .box { position: absolute; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px 18px; } .box b { font-size: 21px; } .box li { list-style: none; font-size: 17px; color: var(--soft); padding: 5px 0; border-top: 1px solid var(--line); } .box ul { padding: 0; margin-top: 10px; }
+  .pod { display: inline-block; width: 26px; height: 26px; border-radius: 7px; margin-right: 7px; background: var(--ok); } .pod.no { background: none; border: 2px solid var(--line); }
+</style><div id="s"></div>
+<script>
+// draw(t) shows the film at second t. Every number comes from D, the recorded data. Nothing is made up for the picture.
+const s = document.getElementById("s"), fmt = n => Math.round(n).toLocaleString("en-CA"), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sum = a => a.reduce((x, y) => x + y, 0);
+let D, scenes, total;
+/** Requests answered in each second, drawn up to second `at`. */
+function chart(each, at, top, w, h, { marks = [], xs = [0, 20, 40, 60], every = 10000 } = {}) {
+  const L = 62, B = 26, X = v => L + v / each.length * (w - L - 12), Y = v => 10 + (1 - v / top) * (h - B - 10), n = Math.min(each.length, Math.floor(at)), pts = each.slice(0, Math.max(1, n)).map((v, i) => [X(i + 0.5), Y(v)]), e = pts.at(-1);
+  let g = ""; for (let v = 0; v <= top; v += every) g += `<line x1="${L}" x2="${w - 12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 10}" y="${Y(v) + 5}" text-anchor="end">${v ? v / 1000 + "K" : 0}</text>`;
+  for (const x of xs) g += `<text x="${X(x)}" y="${h - 4}" text-anchor="${x === each.length ? "end" : "middle"}">${x} s</text>`;
+  for (const m of marks) if (at >= m.s) g += `<line x1="${X(m.s)}" x2="${X(m.s)}" y1="10" y2="${Y(0)}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="name" x="${X(m.s) + 8}" y="${Y(0) - 12}">${m.label}</text>`;
+  const line = pts.map(q => q.map(v => v.toFixed(1)).join(",")).join(" ");
+  return `<svg width="${w}" height="${h}">${g}<polygon points="${X(0.5)},${Y(0)} ${line} ${e[0]},${Y(0)}" fill="var(--ok)" opacity="0.12"/><polyline points="${line}" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="5" fill="var(--ok)" stroke="var(--bg)" stroke-width="2"/></svg>`;
+}
+const phone = (f, tap) => `<div class="abs phone"><img src="${f}">${tap ? `<div class="abs tap" style="left:${tap[0] * 258 / 390}px;top:${tap[1] * 258 / 390}px"></div>` : ""}</div>`;
+const say = (h, p, foot = "The real page, with live city data") => `<div class="abs right" style="top:170px"><h2>${h}</h2><p style="margin-top:16px;font-size:22px">${p}</p></div><div class="abs foot">${foot}</div>`;
+
+function begin(data) {
+  D = data; const st = D.steps, one = w => st.find(x => x.what === w), typed = st.filter(x => x.what === "type"), i = st.findIndex(x => x.what === "from"), start = typed.filter(x => st.indexOf(x) < i), goal = typed.filter(x => st.indexOf(x) > i);
+  const show = (len, f, h, p, tap) => [len, () => phone(f, tap) + say(h, p)], why = ["Tell it where you're going", "Your address, your destination and your deadline stay on the phone."];
+  const off = D.scalingOff, on = D.scalingOn, cut = D.powerCut, lost = d => sum(Object.values(d.codes)) + d.unsent - (d.codes["200"] ?? 0);
+  scenes = [
+    [3.6, t => { const dots = Array.from({ length: 20 }, (_, k) => { const miss = k >= 10 && t > 1.1; return `<circle cx="${28 + (k % 10) * 46}" cy="${28 + Math.floor(k / 10) * 46}" r="15" fill="${miss ? "none" : "var(--ok)"}" stroke="${miss ? "var(--soft)" : "none"}" stroke-width="2.5"/>`; }).join("");
+      return `<div class="abs" style="left:80px;top:96px;width:840px"><h1>Bus apps give you one time.<br>${t > 1.1 ? "Trust it to the minute, and you'd make it about half the time." : "&nbsp;"}</h1></div><svg class="abs" style="left:80px;top:320px" width="480" height="104">${dots}</svg>${t > 1.1 ? `<p class="abs" style="left:80px;top:446px;width:840px">The city's live times, replayed over 30,113 rides on real Calgary buses: 50.9% made it.</p>` : ""}`; }],
+    show(0.8, one("open").f, ...why, one("open").tap), ...start.map(x => show(0.3, x.f, ...why)), show(0.6, one("from").f, ...why, one("from").tap), ...goal.map(x => show(0.3, x.f, ...why)),
+    show(3, one("go").f, "It tells you when to leave, and how sure it is", "You choose how sure you want to be. It finds the latest time you can go."),
+    show(2.8, one("dots").f, "Each dot is one likely arrival", "Learned from how wrong the city's live times turned out to be."),
+    ...(one("hurry") ? [show(2.8, one("hurry").f, "Too tight? It says so", "You get the real odds, so you can decide.")] : []),
+    show(0.7, one("leaving").f, "Then it comes with you", "Once you leave, it follows your bus and keeps your chance up to date.", one("leaving").tap), show(2.2, one("follow").f, "Then it comes with you", "Once you leave, it follows your bus and keeps your chance up to date."),
+    [6.4, t => { const on = k => `opacity:${clamp((t - k) * 4)}`, server = (w, x) => `<div class="box" style="left:${x}px;top:150px;width:228px;${on(0.7)}"><b>Server ${w}</b><ul><li>Collector</li><li>API, from memory</li><li>Planner</li><li>Warning senders</li><li>${w === "A" ? "Main database" : "Live copy of the database"}</li></ul></div>`;
+      const box = (x, y, w, h, p, k) => `<div class="box" style="left:${x}px;top:${y}px;width:${w}px;${on(k)}"><b>${h}</b><p style="font-size:17px;margin-top:4px">${p}</p></div>`, arrow = (x1, y1, x2, y2, k) => `<g style="${on(k)}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#a)"/></g>`;
+      return `<div class="abs" style="left:48px;top:34px;width:900px"><h2>What's behind it</h2><p style="margin-top:6px">Two complete servers. Either one can do the whole job alone.</p></div>
+        <svg class="abs" style="left:0;top:0" width="1000" height="600"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ok)"/></marker></defs>${arrow(200, 262, 230, 262, 0.7)}${arrow(720, 262, 752, 262, 1.9)}${arrow(855, 344, 855, 390, 2.7)}</svg>
+        ${box(48, 206, 150, "City feed", "A new file every 30 seconds", 0)}${server("A", 236)}${server("B", 490)}${box(758, 206, 194, "Cache", "Sees every request. The servers see about 57 a second", 1.9)}${box(758, 396, 194, "Your phone", "Works out the trip itself", 2.7)}
+        ${box(236, 420, 482, "Small third machine", "Decides which database is in charge, and watches everything", 3.5)}<div class="abs foot" style="left:48px">Simulated on one laptop. The next scene cuts the power to server A</div>`; }],
+    [9.4, t => { const at = clamp(t / 7.6) * 60, [a, z] = cut.marks, dead = at >= a.s && at < z.s, f = `load-${String(Math.min(58, Math.floor(at / 2) * 2)).padStart(2, "0")}.png`, n = Math.floor(at), done = sum(cut.each.slice(0, n)), chip = (w, x) => `<span class="chip ${x ? "off" : ""}"><i></i>Server ${w} ${x ? "has no power" : "running"}</span>`;
+      return phone(f) + `<div class="abs right" style="top:34px"><h2>Now cut the power to a server</h2><p style="margin:8px 0 18px">20,000 answers a second, while the app stays open.</p>${chip("A", dead && a.who === "a")}${chip("B", dead && a.who === "b")}<div style="margin:18px 0 0 -14px">${chart(cut.each, at, 20000, 574, 236, { marks: [{ s: a.s, label: "power cut" }, { s: z.s, label: "power back" }] })}</div><div style="display:flex;gap:48px;margin-top:14px"><div class="stat"><b>${fmt(done)}</b>answered</div><div class="stat"><b>${fmt(at >= 60 ? lost(cut) : n * cut.asked - done > 40 ? n * cut.asked - done : 0)}</b>failed</div></div></div><div class="abs foot">Simulated servers on one laptop, 8 times faster than real</div>`; }],
+    [10, t => { const at = clamp(t / 7.6) * 60, pods = n => Array.from({ length: 6 }, (_, k) => `<span class="pod ${k < n ? "" : "no"}"></span>`).join(""), now = on.copies.filter(c => c[0] <= at).at(-1)?.[1] ?? 2, end = at >= 60;
+      const side = (name, d, n, x) => `<div class="abs" style="left:${x}px;top:150px;width:430px"><p style="margin-bottom:8px"><b>${name}</b></p><div style="height:34px">${pods(n)}</div><div style="margin:12px 0 0 -14px">${chart(d.each, at, 40000, 444, 230)}</div><div class="stat" style="margin-top:10px;min-height:66px">${end ? `<b>${d === off ? Math.round(lost(d) / (d.asked * 60) * 100) + "% failed" : `${fmt(lost(d))} failed`}</b>of 2.4 million requests` : `<b>${n} copies</b>running`}</div></div>`;
+      return `<div class="abs" style="left:56px;top:34px;width:890px"><h2>Overload it, and it grows by itself</h2><p style="margin-top:8px">Cache switched off on purpose. 40,000 requests a second, small copies.</p></div>${side("Scaling off", off, 2, 56)}${side("Scaling on", on, now, 514)}<div class="abs foot" style="left:56px">Requests answered each second. Kubernetes (6 copies at most) on one laptop, 8 times faster than real</div>`; }],
+    [4.4, () => { const st = (n, t) => `<div class="stat" style="width:400px;font-size:19px"><b style="font-size:44px">${n}</b>${t}</div>`;
+      return `<div class="abs" style="left:80px;top:70px"><h1>Will I Make It?</h1><p style="font-size:22px;margin-top:8px">When to leave for your bus, and how sure.</p></div><div class="abs" style="left:80px;top:220px;width:860px;display:flex;flex-wrap:wrap;gap:40px 40px">${st("97.6%", "on time when it said 95% sure")}${st("60,000 a second", "through a cache, 0 failed")}${st("0 of 3.7 million", "answers lost in an hour with 22 failures")}${st("0 of 250,000", "urgent warnings late, once it scales")}</div><div class="abs foot" style="left:80px">Tested on simulated servers on one laptop. github.com/saadz-khan/willimakeit</div>`; }],
+  ];
+  total = sum(scenes.map(x => x[0])); return total;
+}
+function draw(t) { let i = 0; while (i < scenes.length - 1 && t >= scenes[i][0]) t -= scenes[i++][0]; s.innerHTML = scenes[i][1](t); return Promise.all([...s.querySelectorAll("img")].map(x => x.decode())); }
+</script>

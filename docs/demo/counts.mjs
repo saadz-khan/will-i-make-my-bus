@@ -1,0 +1,5 @@
+// Gathers the counts of both filmed load tests into one small file.   usage: node docs/demo/counts.mjs RECORDING_FOLDER SCALE_FOLDER > load/results/r-demo-DATE.json
+import { readFileSync } from "node:fs";
+const [rec, scale] = process.argv.slice(2), read = f => JSON.parse(readFileSync(f, "utf8")), keep = ({ asked, codes, unsent, max, each }) => ({ asked, codes, unsent, max, each }), r = read(rec + "/record.json"), on = read(scale + "/film-on.json");
+const copies = readFileSync(scale + "/film-copies.txt", "utf8").trim().split("\n").map(l => l.split(" ").map(Number)).map(([ms, n]) => [Math.max(0, Math.round((ms - on.started) / 100) / 10), n]);
+console.log(JSON.stringify({ what: 'Real counts behind docs/demo.gif, 25 December 2026, simulated servers on one laptop. "each" = requests answered, for every second.', app: { when: r.when, from: r.from, to: r.to }, powerCut: { ...keep(r.load), marks: r.load.marks }, scalingOff: keep(read(scale + "/film-off.json")), scalingOn: { ...keep(on), copies } }));

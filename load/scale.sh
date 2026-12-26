@@ -51,9 +51,14 @@ warn_part(){ settle warnings; hold warnings 2; N=${N:-250000}; L=${L:-1.5}
   say "7. $N warnings at once, buses in $L minutes, scaling OFF (2 senders)"; burst $N $L; sleep 5; hold warnings 6
   say "8. The same with scaling ON"; burst $N $L; settle warnings
   say "9. Again, killing two senders in the middle, buses in 10 minutes"; burst $N 10 kill; settle warnings lost_part; }
+film_part(){ # the overload test once more, counted second by second, for docs/demo
+  settle api; cache off; $k set resources deploy api -c api --limits=cpu=500m,memory=256Mi >/dev/null; $k rollout status deploy/api --timeout=120s >/dev/null; settle api; sleep 60
+  shot(){ $k exec gun -- node /data/gun.mjs '{"host":"edge","rate":40000,"seconds":60,"conns":512,"workers":4,"each":true}' > "$O/$1.json"; cut -c1-300 "$O/$1.json"; }
+  say "scaling OFF"; hold api 2; shot film-off; sleep 60; settle api
+  say "scaling ON"; hold api 6; (last=""; while :; do n="$(copies api)"; [ "$n" != "$last" ] && echo "$(python3 -c 'import time;print(int(time.time()*1000))') $n"; last=$n; sleep 0.5; done) > "$O/film-copies.txt" & W=$!; shot film-on; kill $W; wait $W 2>/dev/null; cat "$O/film-copies.txt"; }
 lost_part(){ settle warnings; N=${N:-250000}
   say "10. The numbers disappear while 6 senders run: with no numbers for 7 minutes the autoscaler should hold still, not shrink"; burst $N 10; $k scale deploy/scaler --replicas=0 >/dev/null; sleep 420; echo "   sender copies with no numbers for 7 minutes: $(copies warnings)"
   burst 60000 10; $k scale deploy/scaler --replicas=1 >/dev/null; $k rollout status deploy/scaler >/dev/null; settle warnings; echo "   numbers back, queue empty, sender copies: $(copies warnings)"; }
-case ${1:-all} in api) api_part ;; small) small_part ;; warnings) warn_part ;; lost) lost_part ;; all) api_part; small_part; warn_part ;; esac 2>&1
+case ${1:-all} in api) api_part ;; small) small_part ;; warnings) warn_part ;; lost) lost_part ;; film) film_part ;; all) api_part; small_part; warn_part ;; esac 2>&1
 echo; $k get events --field-selector reason=SuccessfulRescale -o custom-columns=T:.lastTimestamp,WHAT:.message --sort-by=.lastTimestamp | tail -12
 $k delete pod gun push --now >/dev/null 2>&1; say "done in $(( ($(date +%s)-T0)/60 )) minutes"

@@ -1,5 +1,6 @@
 // Fixed-rate load generator. Requests leave on schedule even when the server is slow, and waiting counts
-// as latency, so a stall cannot hide. usage: gun.mjs '{"host","port","rate","seconds","conns","workers","mode","ramp"}'
+// as latency, so a stall cannot hide. usage: gun.mjs '{"host","port","rate","seconds","conns","workers","mode","each"}'
+// "each": also print, for every second, how many requests were due and how many of those were answered.
 import { Worker, isMainThread, workerData, parentPort } from "node:worker_threads";
 import net from "node:net";
 import { readFileSync } from "node:fs";
@@ -13,9 +14,10 @@ if (isMainThread) {
   const h = new Float64Array(all.reduce((s, m) => s + m.lat.length, 0)); let k = 0;
   for (const m of all) { h.set(m.lat, k); k += m.lat.length; } h.sort();
   const p = q => h.length ? +h[Math.min(h.length - 1, Math.floor(q * h.length))].toFixed(1) : null, codes = {}, cache = {};
+  const each = o.each ? Array.from({ length: o.seconds }, (_, i) => all.reduce((a, m) => a + (m.ok[i] ?? 0), 0)) : undefined;
   let unsent = 0, broken = 0, bytes = 0;
   for (const m of all) { unsent += m.unsent; broken += m.broken; bytes += m.bytes; for (const c in m.codes) codes[c] = (codes[c] ?? 0) + m.codes[c]; for (const c in m.cache) cache[c] = (cache[c] ?? 0) + m.cache[c]; }
-  console.log(JSON.stringify({ name: o.name, asked: o.rate, got: Math.round(h.length / o.seconds), p50: p(.5), p95: p(.95), p99: p(.99), p999: p(.999), max: p(1), codes, cache, unsent, broken, mbps: Math.round(bytes * 8 / o.seconds / 1e6) }));
+  console.log(JSON.stringify({ name: o.name, asked: o.rate, got: Math.round(h.length / o.seconds), p50: p(.5), p95: p(.95), p99: p(.99), p999: p(.999), max: p(1), codes, cache, unsent, broken, mbps: Math.round(bytes * 8 / o.seconds / 1e6), each, started: o.each && all[0].started }));
 } else {
   const stops = o.stops ?? JSON.parse(readFileSync("/data/stops.json", "utf8"));
   // A few stops are far busier than the rest (Zipf).
@@ -29,7 +31,7 @@ if (isMainThread) {
     : o.mode === "junk" ? [() => base + "x" + Math.random().toString(36).slice(2), () => base + Math.floor(Math.random() * 1000), () => base + at.get(pick()) + "?r=" + Math.random(), () => "/v1/calgary/stops/" + Math.floor(Math.random() * 1e9)][n++ & 3]()
     : o.mode === "page" ? (x => x < 0.9 ? base + at.get(pick()) : x < 0.995 ? `/v1/calgary/days/${o.day}/groups/` + at.get(pick()) : "/v1/calgary/model")(Math.random()) // what phones really ask for
     : base + at.get(pick());
-  const lat = [], codes = {}, cache = {}, queue = [], free = []; let broken = 0, bytes = 0, open = 0, closing = false;
+  const ok = [], lat = [], codes = {}, cache = {}, queue = [], free = []; let broken = 0, bytes = 0, open = 0, closing = false, t0 = 0, started = 0;
   const C = Math.ceil((o.conns ?? 256) / o.W);
   function dial() {
     const c = net.connect({ host: o.host, port: o.port ?? 8080, noDelay: true }); c.buf = null; c.t = 0; open++;
@@ -45,7 +47,7 @@ if (isMainThread) {
       }
       if (c.buf.length < c.need) return;
       if (!c.t) return c.destroy(); // server closing a connection we never used: not an answer to anything
-      lat.push(performance.now() - c.t); codes[c.code] = (codes[c.code] ?? 0) + 1; if (c.x) cache[c.x] = (cache[c.x] ?? 0) + 1;
+      lat.push(performance.now() - c.t); if (c.code === "200") { const k = Math.floor((c.t - t0) / 1000); ok[k] = (ok[k] ?? 0) + 1; } codes[c.code] = (codes[c.code] ?? 0) + 1; if (c.x) cache[c.x] = (cache[c.x] ?? 0) + 1;
       c.t = 0; c.buf = null; c.need = undefined;
       if (c.shut) c.destroy(); else next(c);
     });
@@ -56,11 +58,11 @@ if (isMainThread) {
   function next(c) { const t = queue.shift(); if (t !== undefined) fire(c, t); else free.push(c); }
   for (let i = 0; i < C; i++) dial();
   await new Promise(r => setTimeout(r, 500));
-  const rate = o.rate / o.W, t0 = performance.now(), end = o.seconds * 1000; let sent = 0;
+  t0 = performance.now(); started = Date.now(); const rate = o.rate / o.W, end = o.seconds * 1000; let sent = 0;
   await new Promise(done => { const tick = () => {
     const el = performance.now() - t0, due = Math.min(Math.floor(rate * o.seconds), Math.floor(el * rate / 1000) + 1); // request n leaves at n/rate, not one gap late
     for (; sent < due; sent++) { const t = t0 + sent * 1000 / rate, c = free.pop(); c ? fire(c, t) : queue.push(t); }
     el < end ? setImmediate(tick) : done(); }; tick(); });
   await new Promise(r => setTimeout(r, 1500)); closing = true;
-  parentPort.postMessage({ lat: Float64Array.from(lat), codes, cache, unsent: queue.length, broken, bytes }); setTimeout(() => process.exit(0), 50);
+  parentPort.postMessage({ ok, started, lat: Float64Array.from(lat), codes, cache, unsent: queue.length, broken, bytes }); setTimeout(() => process.exit(0), 50);
 }

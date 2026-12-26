@@ -80,7 +80,7 @@ function OnTheWay({ net, boards, g, r, now, cityUp, setGoing }: { net: Network; 
   const end = <button className="quiet" onClick={() => setGoing(null)}>End this trip</button>;
   if (r) { const n = inTwenty(r.chanceNow), late = r.chanceNow < 0.5; return <section className={"answer " + (late ? "late" : n >= 16 ? "go" : "hurry")} aria-live="polite" aria-atomic="true">
     <h2>{line(r.route)} is due</h2><p className="big">{clock(r.bus, o)}</p>
-    <p className="odds">at {name(r.from)}, stop {r.from}. {late ? <>You probably won't make {clock(g.by, o)}. {r.sureBy < Infinity && <>Tell them {clock(r.sureBy, o)}.</>}</> : <><b>{n} in 20</b> chance you're there by {clock(g.by, o)}.</>}</p>
+    <p className="odds">at {name(r.from)}, stop {r.from}. {late ? <>You probably won't make {clock(g.by, o)}. {r.sureBy < Infinity && <>Tell them {safe(r.sureBy, o)}.</>}</> : <><b>{n} in 20</b> chance you're there by {clock(g.by, o)}.</>}</p>
     {!r.live && cityUp && <p className="odds">That's the printed time. No live time yet.</p>}
     <div className="ends">{end}</div></section>; }
   if (!g.trip) return <section className="answer late"><h2>No more buses for this trip</h2><p>We looked an hour past {clock(g.by, o)}. Try a nearby stop.</p><div className="ends">{end}</div></section>;
@@ -113,8 +113,8 @@ function Result({ net, m, a, trip, by, now, walkOf, warnKey, cityUp, onLeave }: 
       {a.kind === "go" && <><h2>{left < 60 ? "Leave" : "Leave by"}</h2><p className="big">{left < 60 ? "Now" : clock(a.leaveAt, o)}</p>
         <p className="odds">{left >= 60 && <>In {mins(left)}. </>}<b>{n} in 20</b> chance you're there by {clock(by, o)}.</p></>}
       {a.kind === "hurry" && <><h2>{left < 60 ? "Not certain" : "Not certain. Leave by"}</h2><p className="big">{left < 60 ? "Go now" : clock(a.leaveAt, o)}</p>
-        <p className="odds"><b>{n} in 20</b> chance you're there by {clock(by, o)}.{r.sureBy < Infinity && <> Tell them {clock(r.sureBy, o)} to be safe.</>}</p></>}
-      {a.kind === "late" && <><h2>You probably won't make {clock(by, o)}</h2><p className="big">{clock(r.sureBy, o)}</p>
+        <p className="odds"><b>{n} in 20</b> chance you're there by {clock(by, o)}.{r.sureBy < Infinity && <> Tell them {safe(r.sureBy, o)} to be safe.</>}</p></>}
+      {a.kind === "late" && <><h2>You probably won't make {clock(by, o)}</h2><p className="big">{safe(r.sureBy, o)}</p>
         <p className="odds">is a time you can promise if you leave {r.sureLeave - now < 60 ? "now" : `by ${clock(r.sureLeave, o)}`}.</p></>}
       {leave - now < 1800 && <button className="main" onClick={() => onLeave(r)}>I'm leaving now</button>}
     </section>
@@ -125,7 +125,7 @@ function Result({ net, m, a, trip, by, now, walkOf, warnKey, cityUp, onLeave }: 
     </section>
     {worth.length > 0 && <section><h3>Other choices</h3><ul className="others">{worth.map(x => <li key={x.trip + x.then?.route + x.bus}>
       <span className="route">{x.route}{x.then && ` + ${x.then.route}`}</span><span>{a.kind === "go" ? <>Leave by <b>{clock(x.leaveBy!, o)}</b></> : <>Bus at <b>{clock(x.bus, o)}</b></>}</span>
-      <span className="num">{a.kind === "late" ? `Safe by ${clock(x.sureBy, o)}` : a.kind === "go" ? `there ${clock(x.arrive, o)}` : `${inTwenty(x.chanceNow)} in 20`}</span></li>)}</ul></section>}
+      <span className="num">{a.kind === "late" ? `Safe by ${safe(x.sureBy, o)}` : a.kind === "go" ? `there ${clock(x.arrive, o)}` : `${inTwenty(x.chanceNow)} in 20`}</span></li>)}</ul></section>}
   </>;
 }
 
@@ -235,6 +235,8 @@ function App() {
   </>;
 }
 const needsHome = /iPhone|iPad/.test(navigator.userAgent) && !("PushManager" in window); // Apple allows web notifications only there
+/** A time you can promise is rounded up to the next minute. Every other time is rounded down. */
+const safe = (t: number, o: number) => clock(Math.ceil(t / 60) * 60, o);
 const Head = () => <header><a href="#" className="name">Will I Make It?</a><a href="#score">Are we right?</a></header>;
 const Foot = () => <footer><p>Times are estimates, and this is not a Calgary Transit app. Contains information licensed under the <a href="https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa">Open Government Licence – City of Calgary</a>.</p></footer>;
 

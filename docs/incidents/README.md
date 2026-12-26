@@ -71,3 +71,9 @@ All of these happened in tests on 24 and 25 December 2026, before any rider used
 - **Cause:** the big time was told never to break onto a second line, and every test here ran with the Mac's own letters.
 - **Fix:** "am" moves to its own line when it doesn't fit. Every screen is now also measured with wide letters.
 - **Lesson:** the first run on someone else's computer found what every run on mine missed: I had never varied the letters.
+
+## 13. A "safe" time was up to a minute too early (25 December, while filming the demo)
+- **Effect:** "Not certain. 18 in 20 chance you're there by 6:06 pm. Tell them 6:06 pm to be safe." The safe time was really somewhere between 6:06 and 6:07.
+- **Cause:** every time on the page was rounded down to the minute. That is right for "leave by" and wrong for a time you promise someone.
+- **Fix:** times you promise are now rounded up. The page test compares the safe time with the one you asked for.
+- **Lesson:** rounding has a safe direction, and it depends on what the reader will do with the number.

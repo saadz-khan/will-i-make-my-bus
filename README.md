@@ -4,11 +4,19 @@
 
 **Tells Calgary bus riders when to leave, and how sure it is.** Bus apps show one time. This one learns how wrong those times usually are, leaves you that much room, and says so when no bus is a safe bet.
 
+![A 48-second film: picking a trip, the answer with its odds, the setup, a server losing power at 20,000 requests a second with 0 failures, and the system growing from 2 to 6 copies under overload](docs/demo.gif)
+
+<sub>The real page with live city data, and real test runs on simulated servers on one laptop, 8 times faster than real. [How the film is made](docs/demo/README.md) · [the counts behind it](load/results/r-demo-2026-12-25.json)</sub>
+
+## Why it's needed
+
+A bus that comes twice an hour is a bad thing to miss by one minute. The city publishes live times, and apps repeat them, but a live time is a guess that moves. Riders who reached the stop exactly when it said would have caught the bus and arrived on time on only **50.9%** of 30,113 replayed rides. You can leave much too early every day, or take a risk nobody has told you about.
+
 <img src="docs/pictures/leave-by.png" width="200" alt="Green screen: leave by 9:44 am, 19 in 20 chance"> <img src="docs/pictures/not-certain.png" width="200" alt="Yellow screen: not certain, 13 in 20 chance, and a later time that is safe to promise"> <img src="docs/pictures/one-change.png" width="200" alt="A trip with one change: one chance covers both buses"> <img src="docs/pictures/on-the-way.png" width="200" alt="After leaving: when your train is due and your chance now">
 
 ## What other apps leave out
 
-A rider who reached the stop exactly when the city's live time said would have made it **50.9%** of the time. I read the help pages of Google Maps and Transit, and part of Apple's, on 25 December 2026. None mentions a chance of being on time.
+I read the help pages of Google Maps and Transit, and part of Apple's, on 25 December 2026. None mentions a chance of being on time.
 
 | The gap | What this does instead | How |
 |---|---|---|
@@ -28,9 +36,10 @@ Measured on 25 December 2026, on simulated servers on one laptop. Raw results ar
 |---|---|
 | Is "95% sure" true? | **97.6%** on time over 30,113 replayed rides, on real buses recorded after the method was frozen. One holiday morning |
 | Is that better than a habit? | About the same as always being 4 minutes early (96.9%). The difference: it says "not certain" on 30% of bus rides, and gives the odds |
-| How much traffic? | **60,000** answers a second through a cache, 0 failed |
-| What if a server dies? | An hour with 22 failures: **0** of 3,688,754 answers failed, **0** of 18,316 confirmed warnings lost |
-| Does it grow by itself? | Yes, from 2 to 6 copies in about 25 s. With the cache broken and 40,000 requests a second on small copies, **50%** failed without scaling. With it, 11 of 4.8 million did. Of 250,000 urgent warnings, 33,736 came too late without it and **0** with it |
+| How much traffic? | **60,000** answers a second through a cache, 0 failed. That is about 156,000 people with the page open, each asking for 7.7 stop groups every 20 seconds |
+| What if a server loses power at 20,000 requests a second? | All **1,200,000** requests in that minute were answered. The slowest took 1 second. This is the run in the film |
+| And if things keep breaking? | An hour with 22 failures: **0** of 3,688,754 answers failed, **0** of 18,316 confirmed warnings lost |
+| Does it grow by itself? | Yes, from 2 to 6 copies in about 25 s. With the cache broken and 40,000 requests a second on small copies, **40% to 50%** failed without scaling. With it, 11 of 4.8 million did, and 1 of 2.4 million in the filmed run. Of 250,000 urgent warnings, 33,736 came too late without it and **0** with it |
 | On a terrible signal? | First answer in about 14 s at 200 kbit/s with 5% of packets lost, then 2.3 s |
 
 ## How it's built
@@ -52,6 +61,10 @@ flowchart TB
 - **Two complete servers.** If one dies, the other carries on. A small third machine decides which database is in charge.
 
 [Decisions](docs/decisions.md), each with what would change my mind · [Incidents](docs/incidents/README.md), and what each one taught · [Runbook](docs/runbook.md)
+
+## Put it online
+
+It isn't online. [docs/deploy.md](docs/deploy.md) lists every service it needs, what is still missing, and the cost: about **$24** a month to start, and **$113** for two servers with a managed database once people rely on it.
 
 ## Run it
 
