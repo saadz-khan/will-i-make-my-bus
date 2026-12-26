@@ -62,6 +62,7 @@ For two servers, repeat step 7 with each of them. Riders should notice nothing.
 |---|---|---|
 | The CDN keeps answers too long | "City data from ... ago" on the page keeps growing past two minutes | Turn the cache rule off. One API copy handled about 20,000 requests a second here |
 | The city changes its file | The `NoLiveCityData` alert | Riders get timetable times, labelled. Fix the reader using a recorded file |
+| The city's data is wrong in a new way | The `BusesMissing` alert: riders see far fewer buses than the timetable expects | [Runbook](runbook.md#busesmissing) |
 | The promise doesn't hold in snow or rush hour | "Are we right?" falls below 95% | It relearns every night. Until it recovers, say so on the page |
 
 ## Sources
