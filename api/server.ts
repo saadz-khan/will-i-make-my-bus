@@ -30,6 +30,7 @@ m.describe("watch_requests_waiting", "gauge", "Requests waiting for the database
 const age = (k: "asOf" | "builtAt") => { const b = live.current; return b?.[k] ? Date.now() / 1000 - b[k] : null; };
 m.gauge("boards_data_age_seconds", () => age("asOf")); m.gauge("boards_built_age_seconds", () => age("builtAt"));
 m.gauge("boards_rejected_total", () => live.rejected);
+m.describe("boards_showing_ratio", "gauge", "Share of the timetable's next 90 minutes that riders can see."); m.gauge("boards_showing_ratio", () => live.current?.showing ?? null);
 m.describe("boards_borrowed", "gauge", "1 while we use the other machine's answers because our own collector is behind."); m.gauge("boards_borrowed", () => +live.borrowed);
  m.gauge("watch_requests_waiting", () => waiting);
 

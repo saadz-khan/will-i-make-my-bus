@@ -1,0 +1,95 @@
+The whole of 25 December, 6:36 am to the evening. Raw output of scripts/judge.sh.
+The method is the second freeze (one bus) and third freeze (one change). Two things changed afterwards, neither touching a curve or a sum:
+ 1. Times the city stamped with tomorrow's date are put back on today (feed.right_day). Evening rides need this.
+ 2. Trips with a change are left out if they touch a gap in our own recording (13:41 to 16:36, laptop asleep). Before, unknown outcomes counted as missed and this file said 88.2%.
+
+165872 rides on 4118 buses and trains, 2026-12-25 06:36 to 2026-12-25 19:11 Calgary time. 1 earlier day(s) known. Today against them: {"n":135418,"early":1.25,"late":1.25}
+
+Buses: we promised 95% on 112980 rides and said "not certain" on 51673 (31.4%)
+┌─────────┬──────────────────────────────┬─────────┬─────────────┬────────────────┐
+│ (index) │ habit                        │ onTime  │ likelyRange │ averageWaitMin │
+├─────────┼──────────────────────────────┼─────────┼─────────────┼────────────────┤
+│ 0       │ 'exactly when the city says' │ '51.8%' │ '51.1-52.6' │ 1.9            │
+│ 1       │ 'always 2 minutes early'     │ '87.7%' │ '87.2-88.2' │ 2.8            │
+│ 2       │ 'always 3 minutes early'     │ '94.1%' │ '93.7-94.4' │ 3.6            │
+│ 3       │ 'always 4 minutes early'     │ '96.7%' │ '96.5-97.0' │ 4.4            │
+│ 4       │ 'always 5 minutes early'     │ '97.8%' │ '97.6-98.0' │ 5.4            │
+│ 5       │ 'always 10 minutes early'    │ '98.5%' │ '98.4-98.7' │ 10.3           │
+│ 6       │ 'Will I Make It, 95%'        │ '97.5%' │ '97.3-97.7' │ 4.4            │
+└─────────┴──────────────────────────────┴─────────┴─────────────┴────────────────┘
+"Not certain" rides: being 5 minutes early worked for 88.6% of them.
+
+Trains: we promised 95% on 927 rides and said "not certain" on 292 (24.0%)
+┌─────────┬──────────────────────────────┬─────────┬─────────────┬────────────────┐
+│ (index) │ habit                        │ onTime  │ likelyRange │ averageWaitMin │
+├─────────┼──────────────────────────────┼─────────┼─────────────┼────────────────┤
+│ 0       │ 'exactly when the city says' │ '88.5%' │ '86.1-90.6' │ 1.3            │
+│ 1       │ 'always 2 minutes early'     │ '96.8%' │ '95.0-98.1' │ 3.1            │
+│ 2       │ 'always 3 minutes early'     │ '96.9%' │ '95.3-98.4' │ 4.1            │
+│ 3       │ 'always 4 minutes early'     │ '96.9%' │ '94.8-98.2' │ 5.1            │
+│ 4       │ 'always 5 minutes early'     │ '96.9%' │ '95.0-98.4' │ 6.1            │
+│ 5       │ 'always 10 minutes early'    │ '96.9%' │ '95.2-98.3' │ 11.1           │
+│ 6       │ 'Will I Make It, 95%'        │ '96.1%' │ '94.3-97.6' │ 2.7            │
+└─────────┴──────────────────────────────┴─────────┴─────────────┴────────────────┘
+"Not certain" rides: being 5 minutes early worked for 78.4% of them.
+
+Buses by how far ahead
+┌─────────┬──────────────┬─────────┬─────────────┬───────┬───────┐
+│ (index) │ minutesAhead │ onTime  │ likelyRange │ rides │ buses │
+├─────────┼──────────────┼─────────┼─────────────┼───────┼───────┤
+│ 0       │ 5            │ '97.9%' │ '97.7-98.1' │ 36809 │ 3650  │
+│ 1       │ 10           │ '97.5%' │ '97.2-97.8' │ 30219 │ 3574  │
+│ 2       │ 15           │ '97.5%' │ '97.2-97.8' │ 22556 │ 3401  │
+│ 3       │ 20           │ '96.9%' │ '96.5-97.3' │ 13916 │ 2871  │
+│ 4       │ 30           │ '96.8%' │ '96.3-97.3' │ 9480  │ 2447  │
+└─────────┴──────────────┴─────────┴─────────────┴───────┴───────┘
+
+Buses by situation
+┌─────────┬────────────────────┬─────────┬───────┬──────────────┐
+│ (index) │ situation          │ onTime  │ rides │ minutesEarly │
+├─────────┼────────────────────┼─────────┼───────┼──────────────┤
+│ 0       │ 'not started'      │ '97.2%' │ 43823 │ 3.7          │
+│ 1       │ 'on time'          │ '97.7%' │ 37471 │ 4.1          │
+│ 2       │ 'late'             │ '98.2%' │ 20469 │ 4.9          │
+│ 3       │ 'ahead'            │ '97.1%' │ 10675 │ 3.6          │
+│ 4       │ 'not in timetable' │ '88.4%' │ 542   │ 5.2          │
+└─────────┴────────────────────┴─────────┴───────┴──────────────┘
+
+When we give any chance, is it true? (you reach the stop at a random moment)
+┌─────────┬─────────┬──────────┬─────────────┬────────┐
+│ (index) │ weSaid  │ happened │ likelyRange │ rides  │
+├─────────┼─────────┼──────────┼─────────────┼────────┤
+│ 0       │ '4.8%'  │ '6.7%'   │ '6.3-7.2'   │ 24417  │
+│ 1       │ '14.9%' │ '14.9%'  │ '14.0-15.6' │ 21423  │
+│ 2       │ '25.0%' │ '25.1%'  │ '24.0-26.1' │ 21650  │
+│ 3       │ '34.9%' │ '36.7%'  │ '35.6-37.7' │ 18691  │
+│ 4       │ '45.1%' │ '49.5%'  │ '48.5-50.5' │ 16957  │
+│ 5       │ '55.1%' │ '60.4%'  │ '59.4-61.4' │ 19763  │
+│ 6       │ '65.1%' │ '72.3%'  │ '71.5-73.1' │ 22039  │
+│ 7       │ '75.3%' │ '82.3%'  │ '81.6-82.9' │ 29600  │
+│ 8       │ '85.4%' │ '90.8%'  │ '90.3-91.3' │ 44915  │
+│ 9       │ '95.6%' │ '97.4%'  │ '97.2-97.6' │ 112289 │
+└─────────┴─────────┴──────────┴─────────────┴────────┘
+
+Trips with one change of bus: 4259. We promised 95% on 1521 and said "not certain" on 2738.
+┌─────────┬──────────────────────────────┬─────────┬─────────────┐
+│ (index) │ habit                        │ onTime  │ likelyRange │
+├─────────┼──────────────────────────────┼─────────┼─────────────┤
+│ 0       │ 'exactly when the city says' │ '54.7%' │ '52.0-57.5' │
+│ 1       │ 'always 5 minutes early'     │ '95.7%' │ '94.5-96.9' │
+│ 2       │ 'Will I Make It, 95%'        │ '96.3%' │ '95.2-97.2' │
+└─────────┴──────────────────────────────┴─────────┴─────────────┘
+80% promise: 85.2% (83.8-86.5) on 3140 trips
+"Not certain" trips: being 5 minutes early worked for 82.5% of them.
+
+---- Trips with one change, counted only from their own freeze at 7:16 am (scripts/judge.sh proof-day 1798204593 ..., run at 7:06 pm)
+Trips with one change of bus: 4003. We promised 95% on 1450 and said "not certain" on 2553.
+┌─────────┬──────────────────────────────┬─────────┬─────────────┐
+│ (index) │ habit                        │ onTime  │ likelyRange │
+├─────────┼──────────────────────────────┼─────────┼─────────────┤
+│ 0       │ 'exactly when the city says' │ '55.4%' │ '53.0-58.1' │
+│ 1       │ 'always 5 minutes early'     │ '95.8%' │ '94.6-97.0' │
+│ 2       │ 'Will I Make It, 95%'        │ '96.1%' │ '94.8-97.2' │
+└─────────┴──────────────────────────────┴─────────┴─────────────┘
+80% promise: 85.9% (84.6-87.2) on 2912 trips
+"Not certain" trips: being 5 minutes early worked for 82.1% of them.

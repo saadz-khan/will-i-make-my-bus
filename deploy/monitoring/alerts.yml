@@ -23,6 +23,11 @@ groups:
         for: 2m
         labels: { severity: page }
         annotations: { summary: "Early-bus warnings are not going out on time.", runbook: "docs/runbook.md#warningslate" }
+      - alert: BusesMissing
+        expr: min(boards_showing_ratio) < 0.7
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "The timetable expects far more buses than riders can see.", runbook: "docs/runbook.md#busesmissing" }
       - alert: ApiCopyDown
         expr: sum(up{job="api"}) < count(up{job="api"}) and sum(up{job="api"}) > 0
         for: 5m

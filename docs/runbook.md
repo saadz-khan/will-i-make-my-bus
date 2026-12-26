@@ -21,6 +21,12 @@ Riders see older times with a wider margin, then the timetable after 5 minutes.
 2. "Old time zone rules": the image has old Alberta rules. Update the image. Don't bypass the check, or every time will be an hour off.
 3. Disk full? `df -h`. Recordings grow by about 0.7 GB a day.
 
+## BusesMissing
+Riders are told "no bus" for buses that are running. Worse than old times, because nothing on the page looks wrong.
+1. `showing` in the collector log is the share of the timetable riders can see. Below 0.7 is this alert.
+2. Compare one trip in the city's file with the timetable. On 25 December the city stamped evening buses with tomorrow's date. `feed.right_day` corrects that one mistake; this could be another.
+3. If you can't tell quickly, restart the collector with its feed address blocked: riders get the printed timetable, which is right far more often.
+
 ## NoLiveCityData
 Usually the city, not us. Nothing is broken for riders: they see timetable times, labelled.
 1. Look for `fetch failed` or `unreadable` in the collector log.

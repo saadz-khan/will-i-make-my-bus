@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 
-export type Boards = { asOf: number; builtAt: number; version: string; cancelled: string[]; index: Map<string, [number, number]>; body: Buffer };
+export type Boards = { asOf: number; builtAt: number; version: string; cancelled: string[]; showing: number | null; index: Map<string, [number, number]>; body: Buffer };
 
 export function parse(file: Buffer): Boards {
   const nl = file.indexOf(10);
@@ -13,7 +13,7 @@ export function parse(file: Buffer): Boards {
   if (body.length !== head.bytes) throw new Error("wrong length");
   const sum = createHash("sha256").update(body).digest("hex");
   if (sum !== head.sha256) throw new Error("wrong checksum");
-  return { asOf: head.asOf, builtAt: head.builtAt, cancelled: head.cancelled ?? [], version: sum.slice(0, 12), index: new Map(Object.entries(head.index)) as any, body };
+  return { asOf: head.asOf, builtAt: head.builtAt, cancelled: head.cancelled ?? [], showing: head.showing ?? null, version: sum.slice(0, 12), index: new Map(Object.entries(head.index)) as any, body };
 }
 
 const BEHIND = 45; // seconds. The collector writes at least every 40

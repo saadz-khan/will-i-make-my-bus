@@ -55,7 +55,13 @@ def build(snap, table, now, live_ok=True):
             for i, g in enumerate(groups)}
 
 
-def publish(directory, boards, as_of, built_at, cancelled=(), name="boards.bin"):
+def showing(boards, table, now):
+    """Of the arrivals the timetable expects in the next 90 minutes, the share riders can see. About 1 when all is well."""
+    planned = len(table.window(now - BEHIND, now + AHEAD))
+    return round(sum(b.count(b'"t":') for b in boards.values()) / planned, 3) if planned >= 500 else None  # too few at night to judge
+
+
+def publish(directory, boards, as_of, built_at, cancelled=(), name="boards.bin", showing=None):
     """All or nothing: write aside, flush to disk, then rename. Readers never see half a file."""
     index, off, body = {}, 0, []
     for key, b in boards.items():
@@ -63,7 +69,7 @@ def publish(directory, boards, as_of, built_at, cancelled=(), name="boards.bin")
         off += len(b)
         body.append(b)
     blob = b"".join(body)
-    head = json.dumps({"v": 1, "asOf": as_of, "builtAt": built_at, "bytes": off, "cancelled": sorted(cancelled),
+    head = json.dumps({"v": 1, "asOf": as_of, "builtAt": built_at, "bytes": off, "cancelled": sorted(cancelled), "showing": showing,
                        "sha256": hashlib.sha256(blob).hexdigest(), "index": index}, separators=(",", ":")).encode()
     tmp = os.path.join(directory, f".{name}.{os.getpid()}")
     with open(tmp, "wb") as f:

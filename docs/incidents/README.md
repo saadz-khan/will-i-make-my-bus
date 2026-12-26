@@ -77,3 +77,12 @@ All of these happened in tests on 24 and 25 December 2026, before any rider used
 - **Cause:** every time on the page was rounded down to the minute. That is right for "leave by" and wrong for a time you promise someone.
 - **Fix:** times you promise are now rounded up. The page test compares the safe time with the one you asked for.
 - **Lesson:** rounding has a safe direction, and it depends on what the reader will do with the number.
+
+## 14. In the evening, buses that were running showed as "no bus" (25 December, found while taking screenshots)
+- **Effect:** from about 5 pm, buses due after 6 pm disappeared from the page. By 6:45 pm riders could see 833 arrivals out of about 21,000. The page said "you probably won't make it" for trips that were fine. Only I was using it. In a real launch this would have been the worst one here.
+- **Cause:** from 6 pm, midnight UTC, the city stamps tonight's buses with tomorrow's date. We trusted the date, so they looked a day away. The timetable didn't fill the gap, because those buses *were* in the live data.
+- **Why nobody noticed:** every check was green. The answers were fresh, complete and quick. They were also empty.
+- **Fix:** a time about a day away is moved back when that puts it on this same bus's timetable. Riders see 98.5% of expected arrivals again. The learning step uses the same correction.
+- **New alarm:** the timetable says how many buses riders should see. Under 70% for 5 minutes now wakes someone.
+- **Lesson:** "is it up?" and "is it fresh?" don't ask "is it true?". Compare what you serve with a second source.
+- **A second trap:** checking the fix, trips with a change scored 88.2% instead of 95%. The cause was our own three-hour recording gap that afternoon, which the judge counted as missed buses. Trips that touch a gap are now left out by the clock, not by how they ended: 96.1%.

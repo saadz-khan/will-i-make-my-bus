@@ -9,6 +9,7 @@ tests:
       - { series: 'up{job="api",instance="b"}', values: "1x80" }
       - { series: 'up{job="warnings",instance="p"}', values: "1x80" }
       - { series: 'boards_built_age_seconds{instance="a"}', values: "15x80" }
+      - { series: 'boards_showing_ratio{instance="a"}', values: "0.95x80" }
       - { series: 'boards_data_age_seconds{instance="a"}', values: "30x80" }
       - { series: 'api_requests_total{kind="board",code="200"}', values: "0+765x80" }
       - { series: 'planner_idle_seconds', values: "1x80" }
@@ -24,6 +25,15 @@ tests:
       - { series: 'boards_built_age_seconds', values: "15x4 stale" }
     promql_expr_test:
       - { expr: 'ALERTS{alertstate="firing"}', eval_time: 3m, exp_samples: [{ labels: 'ALERTS{alertname="ApiDown",alertstate="firing",severity="page"}', value: 1 }] }
+  - name: fresh answers with most buses missing (25 December, 6 pm, where nothing paged)
+    interval: 15s
+    input_series:
+      - { series: 'up{job="api"}', values: "1x80" }
+      - { series: 'up{job="warnings"}', values: "1x80" }
+      - { series: 'boards_built_age_seconds', values: "15x80" }
+      - { series: 'boards_data_age_seconds', values: "30x80" }
+      - { series: 'boards_showing_ratio', values: "0.98x20 0.04x60" }
+    promql_expr_test: [{ expr: 'ALERTS{alertstate="firing"}', eval_time: 15m, exp_samples: [{ labels: 'ALERTS{alertname="BusesMissing",alertstate="firing",severity="page"}', value: 1 }] }]
   - name: one copy dies, a ticket and not a page
     interval: 15s
     input_series:

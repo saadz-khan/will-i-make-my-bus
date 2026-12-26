@@ -41,6 +41,7 @@ export function twoBuses(file: string, after = 0, want = 6000, seed = 7): Change
     const line = here.filter(([id]: any) => route.get(id) === R).map(([id, c]: any) => ({ id, c: v.trips[id][c] as Call, d: v.trips[id].slice(c + 1).find((x: Call) => x[1] === off) as Call })).filter((x: any) => x.d).sort((a: any, b: any) => a.c[2] - b.c[2]);
     const get = st[j][2] + 30, next = line.filter((n: any) => n.c[2] > get - 600).slice(0, 4), likely = next.find((n: any) => n.c[2] >= get);
     if (!likely || likely.c[2] > get + 1500 || likely.d[2] > s.end - 1500) continue;
+    if ((s.gaps ?? []).some(([from, to]: any) => v.t < to && likely.d[2] + 1500 > from)) continue; // we were not recording: nobody knows how it went
     out.push({ bus: k + "/" + R, m: modelAt(v.t)!, first: leg(v.t, st[i], st[j]), next: next.map((n: any) => leg(v.t, n.c, n.d)), by: likely.d[2] + 60 + rnd() * 900, a: real.get(k + "/" + st[i][0]) ?? null,
       end: () => { const got = real.get(k + "/" + st[j][0]) ?? null; if (got === null) return null;
         const on = line.map((n: any) => ({ c: real.get(n.id + "/" + n.c[0]) ?? null, d: real.get(n.id + "/" + n.d[0]) ?? null })).filter((x: any) => x.c !== null && x.c >= got + 30).sort((a: any, b: any) => a.c - b.c)[0]; return on?.d ?? null; } });

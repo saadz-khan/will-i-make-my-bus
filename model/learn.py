@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import feed
 import timetable
 
-from errors import GRID, TRAINS, Learner, Watcher, add, curve, fit, kind, load, note  # noqa: E402,F401
+from errors import GAP, GRID, TRAINS, Learner, Watcher, add, curve, fit, kind, load, note  # noqa: E402,F401
 
 
 def read(f):
@@ -34,9 +34,12 @@ def watch(folder, gtfs, past=None, days=0, every=600, views=None):
     first = int(re.search(r"tu_(\d+)", files[0]).group(1))
     table = timetable.Timetable(gtfs, dt.datetime.fromtimestamp(first, timetable.ZoneInfo(timetable.TZ)).date())
     w, bad, done, models, due = Learner(table, past, days), 0, [], [], 0
+    w.gaps = []  # times we recorded nothing: what buses did then is unknown, not "missed"
     for f in files:
         try:
-            s = read(f)
+            s = feed.right_day(read(f), table)
+            if w.last and s.as_of - w.last > GAP:
+                w.gaps.append([w.last, s.as_of])
             w.add(s)
         except (feed.BadFeed, EOFError, OSError):
             bad += 1
@@ -131,7 +134,7 @@ def main():
         trips = collections.defaultdict(dict)
         for tid, seq, stop, actual, preds, _ in done:
             trips[tid][seq] = (stop, actual, preds)
-        write(a.samples, {"grid": GRID, "past": len(days) - 1, "views": views, "end": w.last, "cut": models[0][0],
+        write(a.samples, {"grid": GRID, "past": len(days) - 1, "views": views, "gaps": w.gaps, "end": w.last, "cut": models[0][0],
                           "models": [[t, {**printed, **m}, today] for t, m, today in models],
                           "routes": [table.trips.get(tid, ("?",))[0] for tid in trips],
                           "ids": list(trips), "trips": [[[q, s, act, pr] for q, (s, act, pr) in sorted(v.items())] for v in trips.values()]})

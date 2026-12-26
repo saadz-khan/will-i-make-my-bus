@@ -154,6 +154,7 @@ def main():
                 if move:
                     snap = feed.Snapshot(snap.as_of + move, {k: (r, c, [(q, s, t and t + move, z) for q, s, t, z in v])
                                                              for k, (r, c, v) in snap.trips.items()})
+                snap = feed.right_day(snap, table)
                 why = gate.check(snap, now)
                 if mind and why in (None, "not newer"):
                     mind.see(snap, now)
@@ -161,9 +162,10 @@ def main():
                 why = f"unreadable: {e}"
         good = gate.last
         live = good is not None and now - good.as_of <= DEAD_AFTER
-        size = boards.publish(a.out, boards.build(good, table, int(now), live), good.as_of if live else 0, int(now),
-                              [t for t, v in good.trips.items() if v[1]] if live else ())
-        log(event="snapshot", ok=why is None, why=why, trips=good.size if good else 0, live=live,
+        ready = boards.build(good, table, int(now), live)
+        share = boards.showing(ready, table, int(now))
+        size = boards.publish(a.out, ready, good.as_of if live else 0, int(now), [t for t, v in good.trips.items() if v[1]] if live else (), showing=share)
+        log(event="snapshot", ok=why is None, why=why, trips=good.size if good else 0, live=live, showing=share,
             age=int(now - good.as_of) if good else None, bytes=size, ms=round(1000 * (time.perf_counter() - t)))
 
     if files:

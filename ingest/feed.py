@@ -91,6 +91,22 @@ def _decode(raw):
     return Snapshot(as_of, trips)
 
 
+DAY = 86400
+
+
+def right_day(s: Snapshot, table) -> Snapshot:
+    """From midnight in London (6 pm here) the city stamps tonight's buses with tomorrow's date. Seen 25 December 2026.
+    A time half a day or more away moves by whole days, but only if that lands within 3 hours of this very bus's timetable."""
+    for tid, (route, cancelled, stops) in s.trips.items():
+        for i, (seq, stop, t, skipped) in enumerate(stops):
+            move = round((t - s.as_of) / DAY) * DAY if t else 0
+            if move:
+                due = table.due(tid, seq, stop, t - move)
+                if due and abs(t - move - due) < 3 * 3600:
+                    stops[i] = (seq, stop, t - move, skipped)
+    return s
+
+
 class Gate:
     """Decides whether a decoded snapshot may replace the last good one."""
 

@@ -51,6 +51,41 @@ class Feed(unittest.TestCase):
         self.assertIsNone(g.check(snap(14, small), 20), "a real drop is believed after four reports")
 
 
+class RightDay(unittest.TestCase):
+    """The city's evening mistake: tonight's 19:04 bus is sent as tomorrow's 19:04."""
+    def fixed(self, now, t, tid="1", due=100000):
+        table = Table(); table.events = [(due, "100", "1", 1)]
+        return feed.right_day(snap(now, {tid: ("9", False, [(1, "100", t, False)])}), table).trips[tid][2][0][2]
+
+    def test_a_bus_stamped_with_tomorrow_is_moved_back(self):
+        self.assertEqual(self.fixed(99000, 100120 + 86400), 100120)
+
+    def test_right_times_are_left_alone(self):
+        self.assertEqual(self.fixed(99000, 100120), 100120)
+        self.assertEqual(self.fixed(99000, 0), 0, "no time given")
+
+    def test_a_bus_just_after_midnight_is_not_pulled_into_yesterday(self):
+        self.assertEqual(self.fixed(185000, 186400, due=100000), 186400)
+
+    def test_nothing_moves_without_a_timetable_that_agrees(self):
+        self.assertEqual(self.fixed(99000, 186520, tid="new"), 186520)
+        self.assertEqual(self.fixed(99000, 100000 + 86400 + 4 * 3600), 100000 + 86400 + 4 * 3600)
+
+    def test_the_rider_sees_it(self):
+        table = Table(); s = feed.right_day(snap(900, {"1": ("9", False, [(1, "100", 1060 + 86400, False)])}), table)
+        self.assertEqual([(r["t"], r["live"] > 0) for r in rows(boards.build(s, table, 900), "100") if r["trip"] == "1"], [(1060, True)])
+
+
+class Showing(unittest.TestCase):
+    def test_missing_buses_are_noticed(self):
+        table = Table(); table.trips = {str(i): ("9", "") for i in range(600)}; table.events = [(1000 + i, "100" if i % 2 else "200", str(i), 1) for i in range(600)]
+        all_there = {"0": b'"t":' * 580}
+        self.assertGreater(boards.showing(all_there, table, 1000), 0.9)
+        gone = boards.build(snap(1000, {str(i): ("9", False, [(1, "100", 1000 + i + 86400, False)]) for i in range(600)}), table, 1000)
+        self.assertEqual(boards.showing(gone, table, 1000), 0, "every bus stamped with tomorrow")
+        self.assertIsNone(boards.showing({}, Table(), 1000), "too few to judge")
+
+
 class Situations(unittest.TestCase):
     def test_each_bus_gets_the_right_situation(self):
         t = Table(); t.trips["r"] = ("201", ""); t.events = [(1000, "a", "1", 1), (2000, "b", "1", 2), (87400, "a", "1", 1), (88400, "b", "1", 2)]

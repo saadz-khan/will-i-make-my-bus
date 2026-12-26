@@ -19,3 +19,11 @@ eb8f2ad7c68f6d54ee891c04ca2508ae84c7548588620d0ea020fbd9313bd79e  shared/plan.ts
 c58324b2a606744e47229e6639913cc7cfd19dcc2331a8971beb39375804b69f  model/learn.py
 17acbf8d03ffc508a525162746b36299100e4376f92c6a547d217bf6152187c1  model/judge.ts
 d7720eb1dcaf6b71105fcab3d0e364b776df8406922e1a860824de65eba1ac19  model/compare.ts
+scoring and reading changed 1798270131 (Sat Dec 26 01:28:51 CST 2026): evening times put back on the right day; trips across a gap in our recording are not scored. Curves and sums unchanged (errors.py, timetable.py, plan.ts, compare.ts as in the third freeze)
+9cbb05dfdd2bd7a3fc344e3f4550c9b49e437670aaaeefe5d788a5d71dc8ec65  ingest/errors.py
+35ac82c3f513d7675859c5d9c3b0bfdf817b6dadf7f1c8f3897488b1c1023e40  ingest/timetable.py
+318f021a672bc1af4b2ae9db98555ae7ec298bf27cf95664f791fcd92cd9fbea  ingest/feed.py
+eb8f2ad7c68f6d54ee891c04ca2508ae84c7548588620d0ea020fbd9313bd79e  shared/plan.ts
+bd7edfb2349923c8147bd27b22d0e0e61134c9ee339cc3a4c6f54bd1518eda30  model/learn.py
+ea39e2e6dbe97c124b99047e2cfb18ce05721e738d5dcf3cecaf29b288e53d76  model/judge.ts
+d7720eb1dcaf6b71105fcab3d0e364b776df8406922e1a860824de65eba1ac19  model/compare.ts
