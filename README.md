@@ -6,7 +6,7 @@
 </picture>
 
 A phone page that tells Calgary bus riders when to leave, and how likely they are to be on time.<br>
-Designed, built, load-tested and written up by [Saad Zafar Khan](https://saadz-khan.github.io).
+A software engineering project by [Saad Zafar Khan](https://saadz-khan.github.io): from city data to phone, load-tested and documented.
 
 **[Watch it](#watch-it)** · **[Results](#results)** · **[Design](#how-it-works)** · **[Tech stack](#tech-stack)** · **[Skills](#what-this-project-shows)** · **[Run it](#run-it)**
 
@@ -59,7 +59,7 @@ Five decisions carry most of the design:
 | The question | What I chose | What it bought |
 |---|---|---|
 | How do you serve a whole city at rush hour? | Work out every answer once, in 512 fixed groups, and let a cache copy them | 60,000 requests a second reach the servers as 51 |
-| Where is the trip worked out? | On the phone | The server never learns where you are, where you're going or when |
+| Where is the trip worked out? | On the phone | The server never learns your address, your destination or your deadline |
 | How do you never lose a warning? | PostgreSQL is the queue. A warning is confirmed only when both servers have it | 0 of 18,316 confirmed warnings lost in an hour with 22 failures |
 | What if a server dies? | Two complete servers, and a small third machine that decides which database is in charge | The other server takes over by itself in about 10 seconds |
 | What if the data is bad? | Refuse damaged files, keep the last good answer, and always show its age | Bad data makes answers older, never broken |
@@ -114,7 +114,7 @@ Only three packages reach riders or servers: `react`, `react-dom` and `pg`.
 | Data engineering | Live data every 30 seconds, damaged files refused, wrong dates corrected | [`ingest/`](ingest) |
 | Applied statistics | Measured error curves, a frozen method, and a promise checked on buses it had never seen | [`shared/plan.ts`](shared/plan.ts), [`model/`](model) |
 | Front end | Clear on a small phone, by keyboard, in the dark and with no signal | [`web/src/app.tsx`](web/src/app.tsx), [tests](tests/phone.e2e.ts) |
-| Security and privacy | No accounts, no trip data on the server, limits on every write, read-only containers | [`api/watches.ts`](api/watches.ts) |
+| Security and privacy | No accounts. The server learns one bus and one stop, and only if you ask for a warning. Limits on every write, read-only containers | [`api/watches.ts`](api/watches.ts) |
 
 **Short on time?** One minute: the film. Ten minutes: the [design walkthrough](docs/design.md). Half an hour: read [`shared/plan.ts`](shared/plan.ts), [`notifier/worker.ts`](notifier/worker.ts) and the [incidents](docs/incidents/README.md).
 

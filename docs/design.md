@@ -10,7 +10,7 @@
 | Keep answering when something breaks | 99.5% of answers over 30 days |
 | Never lose a warning someone asked for | None, once we've said "saved" |
 | Never give false confidence | "95% sure" must be right at least 95% of the time |
-| Know as little as possible about riders | No accounts, and no trips on the server |
+| Know as little as possible about riders | No accounts. One bus and one stop, only for a warning |
 
 ## 2. Two problems that look like one
 
@@ -115,7 +115,7 @@ Adding the first two instead of multiplying is slightly pessimistic on purpose. 
 | Each warning: a random id, the bus, the stop, the push address | Until an hour after the bus |
 | What happened to it | 7 days. The push address is erased at once |
 
-There are no names, emails, homes or destinations. Riders hand us an address to call, so only the real push services are accepted. Otherwise strangers could aim our servers at anyone.
+There are no names, emails, home addresses or destinations. Riders hand us an address to call, so only the real push services are accepted. Otherwise strangers could aim our servers at anyone.
 
 | Request | Cached for |
 |---|---|
