@@ -10,7 +10,7 @@ A software engineering project by [Saad Zafar Khan](https://saadz-khan.github.io
 
 **[Watch it](#watch-it)** · **[Results](#results)** · **[Design](#how-it-works)** · **[Tech stack](#tech-stack)** · **[Skills](#what-this-project-shows)** · **[Run it](#run-it)**
 
-[![check](https://github.com/saadz-khan/willimakeit/actions/workflows/check.yml/badge.svg)](https://github.com/saadz-khan/willimakeit/actions/workflows/check.yml)
+[![check](https://github.com/saadz-khan/will-i-make-my-bus/actions/workflows/check.yml/badge.svg)](https://github.com/saadz-khan/will-i-make-my-bus/actions/workflows/check.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-0b6047?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-0b6047?logo=react&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-0b6047?logo=nodedotjs&logoColor=white)
@@ -97,7 +97,7 @@ Raw output of every run is in [`load/results/`](load/results).
 | Cache | nginx here, a CDN when online | Same rules in both |
 | Running it | Docker Compose, Kubernetes with autoscaling | Compose for two servers, Kubernetes for the day the cache isn't enough |
 | Watching it | Prometheus, Grafana, 9 tested alerts | Each alert points to a page that says what to do |
-| Testing it | Node and Python tests, Playwright, axe, my own load tester | 75 tests on every push through GitHub Actions |
+| Testing it | Node and Python tests, Playwright, axe, my own load tester | 77 tests on every push through GitHub Actions |
 
 Only three packages reach riders or servers: `react`, `react-dom` and `pg`.
 
@@ -172,11 +172,12 @@ Add `--profile monitoring` for the dashboard and alerts at http://localhost:3901
 
 | Command | What it does | Time |
 |---|---|---|
-| `scripts/check.sh` | All 75 tests, the same ones GitHub runs | 1 min |
+| `scripts/check.sh` | All 77 tests, the same ones GitHub runs | 1 min |
 | `scripts/prove.sh` | Starts two pretend servers, then tests phones, bad signal, top speed and ten kinds of failure | 20 min |
 | `load/soak.sh 60` | Breaks something at random every few minutes | 1 h |
 | `load/scale.sh` | Overloads a Kubernetes cluster and watches it grow and shrink. First run `scripts/k8s.sh up`, then `scripts/k8s.sh scaling` | 45 min |
-| `scripts/judge.sh` | Replays recorded days and compares the promise with simple habits | 5 min |
+| `scripts/judge.sh` | Replays days you recorded and compares the promise with simple habits | 5 min |
+| `scripts/weekdays.sh` | Does the same with the [weekdays recorded here](docs/weekday-test.md), from 4 January 2027 | A few min a day |
 
 </details>
 
@@ -185,7 +186,7 @@ Add `--profile monitoring` for the dashboard and alerts at http://localhost:3901
 
 | Folder | What's in it |
 |---|---|
-| `ingest/` | Reads the city feed, refuses damaged files, writes one answer file (Python) |
+| `ingest/` | Reads and records the city feed, refuses damaged files, writes one answer file (Python) |
 | `model/` | Learns how wrong predictions are, then checks the promise on buses it never saw |
 | `api/`, `notifier/` | Serves answers and saves warnings, then decides who to warn (TypeScript) |
 | `shared/plan.ts` | The trip calculation, which runs on the phone |
@@ -198,7 +199,7 @@ Add `--profile monitoring` for the dashboard and alerts at http://localhost:3901
 
 ## What isn't proven yet
 
-- The promise is checked on one holiday, from 6:36 am to 7:11 pm. It needs ordinary weeks and snow. Evening rides rely on a correction to the city's dates that I made that same evening ([incident 14](docs/incidents/README.md)).
+- The promise is checked on one holiday, from 6:36 am to 7:11 pm. A [test on ten ordinary weekdays](docs/weekday-test.md) starts on 4 January 2027. Its rules were written first, and the result goes here whatever it is. Evening rides rely on a correction to the city's dates that I made that same evening ([incident 14](docs/incidents/README.md)).
 - Nobody but me has used it, and it has never run on real servers.
 - The page passes in the iPhone's browser engine on a Mac. It has not run on an iPhone, and no real phone notification has been sent.
 - Scaling was tested on one machine, with a small stand-in ([`ops/scaler.ts`](ops/scaler.ts)) for the usual metrics tools.

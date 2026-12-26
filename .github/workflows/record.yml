@@ -1,0 +1,16 @@
+# Records ordinary weekdays so the promise can be tested on them. Rules: docs/weekday-test.md. Stops by itself after 29 January 2027.
+name: record buses
+on:
+  schedule: [{ cron: "43 9 * * 1-5" }] # 3:43 am in Calgary, which stays on UTC-6 all year
+  workflow_dispatch: { inputs: { minutes: { description: "Try it: minutes for each of the four parts", default: "3" } } }
+permissions: { contents: write } # to save the files in this repo's release
+concurrency: { group: record-buses, cancel-in-progress: false }
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358 # GitHub stops a job at 6 hours, so a day is four parts, one after the other
+    strategy: { max-parallel: 1, fail-fast: false, matrix: { until: ["09:15", "14:45", "20:15", "23:59"] } }
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/record.sh ${{ matrix.until }}
+        env: { GH_TOKEN: "${{ github.token }}", MINUTES: "${{ inputs.minutes }}" }

@@ -1,6 +1,6 @@
 import glob, os, random, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ingest"))
-import boards, errors, feed, timetable
+import boards, errors, feed, record, timetable
 
 # Real files from the city, 24 December 2026: four arrived cut off, one whole. REPLAY=folder checks a whole recording.
 DATA = os.environ.get("REPLAY", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "feed"))
@@ -84,6 +84,27 @@ class Showing(unittest.TestCase):
         gone = boards.build(snap(1000, {str(i): ("9", False, [(1, "100", 1000 + i + 86400, False)]) for i in range(600)}), table, 1000)
         self.assertEqual(boards.showing(gone, table, 1000), 0, "every bus stamped with tomorrow")
         self.assertIsNone(boards.showing({}, Table(), 1000), "too few to judge")
+
+
+class Recording(unittest.TestCase):
+    def test_gaps_are_counted_and_normal_waits_are_not(self):
+        every_30s = list(range(0, 7201, 30))
+        self.assertEqual(record.missing(every_30s, 0, 7200), 0)
+        self.assertEqual(record.missing([t for t in every_30s if not 1800 < t < 5400], 0, 7200), 60)
+        self.assertEqual(record.missing([], 0, 7200), 120, "nothing recorded at all")
+
+    def test_one_broken_feed_does_not_stop_the_others(self):
+        class City:
+            def __init__(self, which, timeout=8): self.which = which
+            def get(self):
+                if self.which in (record.run.BUSES, record.run.TIMETABLE): raise OSError("down")
+                return b"feed"
+        real, log, record.run.Source, record.run.log = record.run.Source, record.run.log, City, lambda **k: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                files, lost = record.record(d, record.time.time() + 1.5, wait=1); self.assertGreaterEqual(files, 1); self.assertEqual(lost, 0)
+                kinds = {f[:2] for day in os.listdir(d) if day.startswith("20") for f in os.listdir(os.path.join(d, day))}; self.assertEqual(kinds, {"tu", "al"})
+        finally: record.run.Source, record.run.log = real, log
 
 
 class Situations(unittest.TestCase):

@@ -1,0 +1,8 @@
+The method for the ordinary-weekday test (docs/weekday-test.md), frozen 1798315660 (Sat Dec 26 14:07:40 CST 2026), before any test day.
+9cbb05dfdd2bd7a3fc344e3f4550c9b49e437670aaaeefe5d788a5d71dc8ec65  ingest/errors.py
+35ac82c3f513d7675859c5d9c3b0bfdf817b6dadf7f1c8f3897488b1c1023e40  ingest/timetable.py
+318f021a672bc1af4b2ae9db98555ae7ec298bf27cf95664f791fcd92cd9fbea  ingest/feed.py
+eb8f2ad7c68f6d54ee891c04ca2508ae84c7548588620d0ea020fbd9313bd79e  shared/plan.ts
+bd7edfb2349923c8147bd27b22d0e0e61134c9ee339cc3a4c6f54bd1518eda30  model/learn.py
+ea39e2e6dbe97c124b99047e2cfb18ce05721e738d5dcf3cecaf29b288e53d76  model/judge.ts
+89db0af5fe960972f01ba813e0faa1da95855e76dc1a5e86b0cd7167c4af4239  model/pool.ts
